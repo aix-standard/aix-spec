@@ -157,9 +157,9 @@ built, and those bytes are what implementers compare.
 
 | | |
 | --- | --- |
-| Bundle | `233d141e1246eab8a31e9e3d08f4be2f` |
-| Canonical sha256 | `40076c47e0e18d044a24e6f4f8512cf8b140cc0c0fccc738c9db25439d0f5715` (sha256 of the canonical standard this release was derived from) |
-| Derived from | `834da556550a7a304325ebb9724df5305f9ebd67ae85a21ff16ab961879650a6` (sha256 of `spec/AIX-Standard.md`) |
+| Bundle | `674607c15f609daae86af912092118ac` |
+| Canonical sha256 | `c7b688862d9f5e640504d8c547e231a8990e714347e876b81beb9851c06a8276` (sha256 of the canonical standard this release was derived from) |
+| Derived from | `58100935daa8cec3fab090e2fb1fd5988d63fd41f8739b4122e1a5654d03a52f` (sha256 of `spec/AIX-Standard.md`) |
 
 `spec/AIX-Standard.md` is derived from a single canonical source by removing the
 internal-only sections that source marks. No copy of the standard is edited by
