@@ -1,7 +1,7 @@
 # AIX — AI Interchange Standard
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/version-2.4-green.svg)](spec/AIX-Standard.md)
+[![Version](https://img.shields.io/badge/version-2.5-green.svg)](spec/AIX-Standard.md)
 [![Status](https://img.shields.io/badge/status-ratified-brightgreen.svg)](spec/AIX-Standard.md)
 
 **An open standard for naming, exchanging data, and establishing interoperability between generative AI tools, agents, and applications.**
@@ -32,7 +32,7 @@ Every AIX message wraps in a standard envelope:
 
 ```json
 {
-  "aix": "2.4",
+  "aix": "2.5",
   "id": "uuid-v4",
   "timestamp": "2026-05-01T09:00:00Z",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
@@ -65,7 +65,8 @@ AIX is one standard with one version — there is no separately-versioned envelo
 
 | Version | Status | Date | Summary |
 | --- | --- | --- | --- |
-| [v2.4](spec/AIX-Standard.md) | Ratified | August 2026 | Converges AIX Standard v2.2, the AIX 2.3 Canonical Registry Contract, and the UMA 3.0 Contract Meta-Framework's contract structure (its §3, in full) and key families into one document, one standard, one version — supersedes v2.2 and v2.3's two-standards framing (both physically inlined here). Module Manifest Standard promoted to its own chapter; Canonical Registry Contract and UMA 3.0 Primitive Contract Structure added as new chapters. |
+| [v2.5](spec/AIX-Standard.md) | Ratified | December 2026 | Additive minor version: fifteen persona field keys ratified, `resume` narrowed to a career summary, persona tier vocabulary settled as `public`, `professional`, `private` (`trusted` and `sensitive` deprecated), a value-type column for scalar persona fields, and a second `billing` shape in the module manifest. No ratified key renamed or removed. |
+| v2.4 | Ratified | August 2026 | Converges AIX Standard v2.2, the AIX 2.3 Canonical Registry Contract, and the UMA 3.0 Contract Meta-Framework's contract structure (its §3, in full) and key families into one document, one standard, one version — supersedes v2.2 and v2.3's two-standards framing (both physically inlined here). Module Manifest Standard promoted to its own chapter; Canonical Registry Contract and UMA 3.0 Primitive Contract Structure added as new chapters. |
 | [v2.3](spec/aix-2.3-canonical-registry-contract.md) | Ratified | August 2026 | Canonical Registry Contract addendum — capability, tier, lifetime, resource-scope, and obligations axes for scoped agent reads; grant tuple; audit contract; cross-agent handoff fix, additive at the time — did not modify v2.2's naming/envelope rules. **Superseded by v2.4**, which physically inlines this contract as chapter 12. |
 | [v2.2](spec/AIX-v2.2.md) | Ratified | May 2026 | Module manifest standard, `format` replaces `documentType`, Published Works registry, UMA Platform keys. **Superseded by v2.4**, which physically inlines this document. |
 | [v2.1](spec/AIX-v2.1.md) | Draft | April 2026 | Media Collections, Agent Behavioral Modes, Soul Documents |
@@ -76,6 +77,13 @@ AIX is one standard with one version — there is no separately-versioned envelo
 **[→ Read the full specification](spec/AIX-Standard.md)**
 
 ---
+
+## What's New in 2.5
+
+- **Fifteen persona field keys ratified** (§3) — `image`; `biographyShort`, `biographyMedium`, `biographyLong`, `tagline`, `mediumName`, `speakingTopics`, `speakingSessionDescriptions`, `speakingTechnicalRequirements`, `voiceGuidelines` and `preferredWritingFocus`; `brandGuidelines`; `addressBank`, `bankRoutingCode` and `bankAccountNumber`. `resume` is narrowed to a career summary; the biography keys carry the rest.
+- **Value type for persona fields** — chapter 3's tables gain a Value type column: every scalar persona field is a `string`, and a blank is the empty string, never null.
+- **Persona tier vocabulary** (§7.7, §12) — `public`, `professional`, `private`, stored and displayed. `trusted` and `sensitive` are deprecated under §7.8 and remain valid to read.
+- **Module manifest `billing`** (§5.2) — exactly one of two shapes: `model` and `unit`, or `pricingTier: "included"` with optional `meteringEvents`.
 
 ## What's New in 2.4
 
@@ -145,13 +153,13 @@ with each release, and the standard itself carries no provenance of its own: a
 document that describes its own build has bytes that depend on how it was
 built, and those bytes are what implementers compare.
 
-**Version 2.4 · August 2026**
+**Version 2.5 · December 2026**
 
 | | |
 | --- | --- |
-| Bundle | `f429f7349c856a2c751b75cb811d74c2` |
-| Canonical sha256 | `264065a4d7aee8d728d9d66f83a115f59c6b99ca4f1cc65d265730189dd9c873` (sha256 of the canonical standard this release was derived from) |
-| Derived from | `7b65491d657da9fb52fcc6f532a54136c0a133fb12ba09c266c08b28c953fd70` (sha256 of `spec/AIX-Standard.md`) |
+| Bundle | `233d141e1246eab8a31e9e3d08f4be2f` |
+| Canonical sha256 | `40076c47e0e18d044a24e6f4f8512cf8b140cc0c0fccc738c9db25439d0f5715` (sha256 of the canonical standard this release was derived from) |
+| Derived from | `834da556550a7a304325ebb9724df5305f9ebd67ae85a21ff16ab961879650a6` (sha256 of `spec/AIX-Standard.md`) |
 
 `spec/AIX-Standard.md` is derived from a single canonical source by removing the
 internal-only sections that source marks. No copy of the standard is edited by

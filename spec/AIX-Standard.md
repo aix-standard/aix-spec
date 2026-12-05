@@ -1,6 +1,6 @@
 # AIX — AI Interchange Standard
 
-**Version 2.4 · August 2026**
+**Version 2.5 · December 2026**
 
 | Author: Michael Tchong, Ubertrends LLC · License: Apache 2.0 (Open Standard) |
 | --- |
@@ -174,47 +174,61 @@ The Persona Field Registry defines every field in the AIX identity vault. Each f
 
 > **Implementations (amended 2026-10-20).** The tables in this chapter are the normative registry. An implementation may keep its own project field-key list; that list conforms to this chapter.
 
+> **Value type (new at 2.5).** Every scalar persona field in §3.1 to §3.4 and §3.6 to §3.9 carries the value type `string`. A blank value is the empty string, never null. How a field is entered (a text box, a text area, a dropdown) is the implementation's choice and is not part of this standard. Fields with other value types keep them: §3.5's Type column and §3.10's integer and array fields are unchanged.
+
 > Schema.org canonical fields are used as-is. AIX extension fields are marked 'AIX extension' in the Source column. The field key is the bare name — e.g., `linkedinUrl`, not `aix:linkedinUrl`.
 
 ## 3.1 Essentials
 
-| AIX Field Key | Source | Description | Example Value |
-| --- | --- | --- | --- |
-| givenName | Schema.org | Legal first name | Michael |
-| familyName | Schema.org | Legal last name | Tchong |
-| preferredName | AIX extension | Preferred name or nickname if different from legal name | Mike |
-| jobTitle | Schema.org | Professional title | Founder & CEO |
-| worksFor | Schema.org | Primary organization name | Ubertrends LLC |
-| industry | AIX extension | Industry or sector | Technology Consulting |
-| addressHome | AIX extension | Home or personal display location (City, State) | Las Vegas, NV |
-| timezone | AIX extension | IANA timezone identifier | America/Los_Angeles |
+| AIX Field Key | Source | Value type | Description | Example Value |
+| --- | --- | --- | --- | --- |
+| givenName | Schema.org | string | Legal first name | Michael |
+| familyName | Schema.org | string | Legal last name | Tchong |
+| preferredName | AIX extension | string | Preferred name or nickname if different from legal name | Mike |
+| jobTitle | Schema.org | string | Professional title | Founder & CEO |
+| worksFor | Schema.org | string | Primary organization name | Ubertrends LLC |
+| industry | AIX extension | string | Industry or sector | Technology Consulting |
+| addressHome | AIX extension | string | Home or personal display location (City, State) | Las Vegas, NV |
+| timezone | AIX extension | string | IANA timezone identifier | America/Los_Angeles |
+| image | Schema.org | string | URL of the author's headshot image. AIX uses the URL form of Schema.org `image`, not the ImageObject form. | https://example.com/headshot.jpg |
 
 ## 3.2 Professional
 
-| AIX Field Key | Source | Description |
-| --- | --- | --- |
-| activeProject1 | AIX extension | Current primary project name and one-line description |
-| activeProject2 | AIX extension | Current secondary project |
-| currentGoal1 | AIX extension | Active goal with target date |
-| currentGoal2 | AIX extension | Active goal with target date |
-| currentGoal3 | AIX extension | Active goal with target date |
-| expertise | AIX extension | Core areas of expertise (comma-separated or prose) |
-| toolsUsed | AIX extension | Primary tools and platforms currently in use |
-| resume | AIX extension | Short professional bio or resume summary |
+| AIX Field Key | Source | Value type | Description |
+| --- | --- | --- | --- |
+| activeProject1 | AIX extension | string | Current primary project name and one-line description |
+| activeProject2 | AIX extension | string | Current secondary project |
+| currentGoal1 | AIX extension | string | Active goal with target date |
+| currentGoal2 | AIX extension | string | Active goal with target date |
+| currentGoal3 | AIX extension | string | Active goal with target date |
+| expertise | AIX extension | string | Core areas of expertise (comma-separated or prose) |
+| toolsUsed | AIX extension | string | Primary tools and platforms currently in use |
+| resume | AIX extension | string | Career summary: employment history and credentials. For text about the author written for attribution, see `biographyShort`, `biographyMedium` and `biographyLong`. |
+| biographyShort | AIX extension | string | The author's biography for attribution, short version |
+| biographyMedium | AIX extension | string | The author's biography for attribution, medium version |
+| biographyLong | AIX extension | string | The author's biography for attribution, long version |
+| tagline | AIX extension | string | The author's short positioning line |
+| mediumName | AIX extension | string | Display name of the author's primary media surface. The flat form of the primary Medium object's `mediumName` (§3.5), as the single-primary subset stores it (Appendix E.1). |
+| speakingTopics | AIX extension | string | Topics the author offers to speak on |
+| speakingSessionDescriptions | AIX extension | string | Descriptions of the talks or sessions the author gives |
+| speakingTechnicalRequirements | AIX extension | string | Audio, video and technical requirements for a speaking engagement |
+| voiceGuidelines | AIX extension | string | Editorial writing guidelines for the author's voice. The flat persona field for `personaAgent_voice_guidelines` (§7.1). |
+| preferredWritingFocus | AIX extension | string | The topics, formats and angles the author prefers to write |
 
 ## 3.3 Organization
 
 These fields describe the author's organization or business entity. They use Schema.org Organization vocabulary where available.
 
-| AIX Field Key | Source | Description |
-| --- | --- | --- |
-| legalName | Schema.org | Full legal name of the organization — see §3.4 for authoritative definition |
-| description | Schema.org | Short organization description (elevator pitch) |
-| companyBackgrounder | AIX extension | Longer organization backgrounder for press or partners |
-| productServiceDescription1 | AIX extension | Primary product or service description |
-| productServiceDescription2 | AIX extension | Secondary product or service description |
-| url | Schema.org | Primary website URL |
-| websiteUrl2 | AIX extension | Secondary website URL |
+| AIX Field Key | Source | Value type | Description |
+| --- | --- | --- | --- |
+| legalName | Schema.org | string | Full legal name of the organization — see §3.4 for authoritative definition |
+| description | Schema.org | string | Short organization description (elevator pitch) |
+| companyBackgrounder | AIX extension | string | Longer organization backgrounder for press or partners |
+| productServiceDescription1 | AIX extension | string | Primary product or service description |
+| productServiceDescription2 | AIX extension | string | Secondary product or service description |
+| url | Schema.org | string | Primary website URL |
+| websiteUrl2 | AIX extension | string | Secondary website URL |
+| brandGuidelines | AIX extension | string | The organization's brand rules, as a reader needs them |
 
 > **`legalName` is a shared field** defined authoritatively in §3.4 Financial & Legal. It appears here because Organization context is where most implementations first encounter it. §3.4 is the canonical definition.
 
@@ -222,24 +236,29 @@ These fields describe the author's organization or business entity. They use Sch
 
 > **Amended 2026-10-20.** `bankName` and `businessReferences` are ratified, and `bank` and `references` are deprecated in their favor (§7.7, §7.8); `taxId` (Schema.org `taxID`) is ratified. All three are tier private in the reference implementation. Each passed the five §2.6 tests that apply: Stranger, Abbreviation, Case, Redundancy and Conflict (`bankName` and `businessReferences` replace keys deprecated in their favor, and `taxId` is distinct from `taxCategory`). Hierarchy does not apply to a bare persona field key (§2.3). `taxId` passes Abbreviation with `id` registered at §2.4.
 >
-> Two implementation matters are recorded here, not ratified. The reference implementation stores the legal entity name under a non-conformant key, `organizationName`, alongside the conformant `legalName`; it is not ratified, because it duplicates `legalName` (§2.6 test 6), and the implementation will resolve it. The reference implementation also stores three bank-detail keys for invoicing, `bankAddress`, `routingNumber` and `accountNumber`, which are pending ratification and not registered: `bankAddress` departs from the Disambiguation Pattern below, `routingNumber` names a jurisdiction-specific code, and `accountNumber` does not say from its name alone that it is a bank account (§2.6 test 1). Conformant names are to be settled before they are registered.
+> One implementation matter is recorded here, not ratified. The reference implementation stores the legal entity name under a non-conformant key, `organizationName`, alongside the conformant `legalName`; it is not ratified, because it duplicates `legalName` (§2.6 test 6), and the implementation will resolve it. The reference implementation also stores `organizationDescription` and `elevatorPitch`, which overlap `description` (§3.3). Like `organizationName`, these two are implementation keys outside this standard, kept by the implementation's own decision and not ratified.
+>
+> **Amended at 2.5.** The three bank-detail keys for invoicing are ratified as `addressBank`, `bankRoutingCode` and `bankAccountNumber`, each after the §2.6 tests that apply. The reference implementation's earlier keys for the same three values, `bankAddress`, `routingNumber` and `accountNumber`, were never ratified and are not registered: `bankAddress` departed from the Disambiguation Pattern below, `routingNumber` named a jurisdiction-specific code, and `accountNumber` did not say from its name alone that it is a bank account (§2.6 test 1).
 
-| AIX Field Key | Source | Description |
-| --- | --- | --- |
-| legalName | Schema.org | Legal entity name (also in Organization — shared field) |
-| entityType | AIX extension | Legal entity type (LLC, Corp, Sole Prop, etc.) |
-| foundingDate | Schema.org | Date organization was founded or incorporated |
-| naics | Schema.org | NAICS industry classification code |
-| taxCategory | AIX extension | Tax classification (e.g., Disregarded Entity, S-Corp) |
-| addressBusiness | AIX extension | Full business mailing address |
-| addressHome | AIX extension | Home or personal display location |
-| bank | AIX extension | `[DEPRECATED, 2.4]` Primary banking institution name. Deprecated in favor of `bankName`; see §7.7. |
-| references | AIX extension | `[DEPRECATED, 2.4]` Professional references. Deprecated in favor of `businessReferences`; see §7.7. |
-| bankName | AIX extension | Primary banking institution name |
-| businessReferences | AIX extension | Professional references (names, titles, contact info) |
-| taxId | Schema.org (`taxID`) | Tax identifier of the organization |
-| telephoneBusiness | AIX extension | Business/office telephone number |
-| telephoneMobile | AIX extension | Mobile telephone number |
+| AIX Field Key | Source | Value type | Description |
+| --- | --- | --- | --- |
+| legalName | Schema.org | string | Legal entity name (also in Organization — shared field) |
+| entityType | AIX extension | string | Legal entity type (LLC, Corp, Sole Prop, etc.) |
+| foundingDate | Schema.org | string | Date organization was founded or incorporated |
+| naics | Schema.org | string | NAICS industry classification code |
+| taxCategory | AIX extension | string | Tax classification (e.g., Disregarded Entity, S-Corp) |
+| addressBusiness | AIX extension | string | Full business mailing address |
+| addressHome | AIX extension | string | Home or personal display location |
+| bank | AIX extension | string | `[DEPRECATED, 2.4]` Primary banking institution name. Deprecated in favor of `bankName`; see §7.7. |
+| references | AIX extension | string | `[DEPRECATED, 2.4]` Professional references. Deprecated in favor of `businessReferences`; see §7.7. |
+| bankName | AIX extension | string | Primary banking institution name |
+| addressBank | AIX extension | string | The bank's address |
+| bankRoutingCode | AIX extension | string | The bank's routing code, stored as entered: leading zeros and spacing are kept |
+| bankAccountNumber | AIX extension | string | The bank account number, stored as entered: leading zeros and spacing are kept |
+| businessReferences | AIX extension | string | Professional references (names, titles, contact info) |
+| taxId | Schema.org (`taxID`) | string | Tax identifier of the organization |
+| telephoneBusiness | AIX extension | string | Business/office telephone number |
+| telephoneMobile | AIX extension | string | Mobile telephone number |
 
 > **AIX Disambiguation Pattern** — Schema.org has single-value properties for address, telephone, and email. AIX extends each with a qualifier suffix: `addressBusiness` / `addressHome`, `telephoneBusiness` / `telephoneMobile`, `emailBusiness` / `emailPersonal`. The Schema.org base property is not used directly in AIX implementations.
 
@@ -316,41 +335,41 @@ AIX v2.1 is purely additive. The non-canonical `{publication_name}` placeholder 
 
 ## 3.6 Social Media
 
-| AIX Field Key | Source | Description | Format |
-| --- | --- | --- | --- |
-| linkedinUrl | AIX extension | LinkedIn profile URL | https://linkedin.example.com/in/handle |
-| twitterUrl | AIX extension | X/Twitter profile URL | https://x.example.com/handle |
-| facebookUrl | AIX extension | Facebook profile or page URL | https://facebook.com/handle |
-| instagramUrl | AIX extension | Instagram profile URL | https://instagram.com/handle |
-| youtubeUrl | AIX extension | YouTube channel URL | https://youtube.com/@handle |
-| tiktokUrl | AIX extension | TikTok profile URL | https://tiktok.com/@handle |
-| substackUrl | AIX extension | Substack publication URL | https://name.substack.com |
+| AIX Field Key | Source | Value type | Description | Format |
+| --- | --- | --- | --- | --- |
+| linkedinUrl | AIX extension | string | LinkedIn profile URL | https://linkedin.example.com/in/handle |
+| twitterUrl | AIX extension | string | X/Twitter profile URL | https://x.example.com/handle |
+| facebookUrl | AIX extension | string | Facebook profile or page URL | https://facebook.com/handle |
+| instagramUrl | AIX extension | string | Instagram profile URL | https://instagram.com/handle |
+| youtubeUrl | AIX extension | string | YouTube channel URL | https://youtube.com/@handle |
+| tiktokUrl | AIX extension | string | TikTok profile URL | https://tiktok.com/@handle |
+| substackUrl | AIX extension | string | Substack publication URL | https://name.substack.com |
 
 > **Naming pattern:** `{platform}Url` — the `Url` suffix is required. Without it, `linkedin` is ambiguous (handle string, URL, or boolean). Schema.org equivalent: `sameAs` (array) — insufficient for per-platform agent use.
 
 ## 3.7 Contact (Email)
 
-| AIX Field Key | Source | Description |
-| --- | --- | --- |
-| email | Schema.org | Primary email address |
-| emailBusiness | AIX extension | Business email address |
-| emailPersonal | AIX extension | Personal email address |
+| AIX Field Key | Source | Value type | Description |
+| --- | --- | --- | --- |
+| email | Schema.org | string | Primary email address |
+| emailBusiness | AIX extension | string | Business email address |
+| emailPersonal | AIX extension | string | Personal email address |
 
 ## 3.8 Preferences
 
-| AIX Field Key | Source | Description |
-| --- | --- | --- |
-| communicationStyle | AIX extension | Preferred communication style with this agent |
-| checkinFrequency | AIX extension | How frequently and in what format to receive check-ins |
-| interests | AIX extension | Personal and professional interests |
-| offLimitsTopics | AIX extension | Topics or subjects to avoid in generated content |
-| responseFormat | AIX extension | Preferred response format (prose, bullets, structured, etc.) |
+| AIX Field Key | Source | Value type | Description |
+| --- | --- | --- | --- |
+| communicationStyle | AIX extension | string | Preferred communication style with this agent |
+| checkinFrequency | AIX extension | string | How frequently and in what format to receive check-ins |
+| interests | AIX extension | string | Personal and professional interests |
+| offLimitsTopics | AIX extension | string | Topics or subjects to avoid in generated content |
+| responseFormat | AIX extension | string | Preferred response format (prose, bullets, structured, etc.) |
 
 ## 3.9 Conversational Agent
 
-| AIX Field Key | Source | Description |
-| --- | --- | --- |
-| conversationalAgentSystemPrompt | AIX extension | System prompt defining the conversational agent persona |
+| AIX Field Key | Source | Value type | Description |
+| --- | --- | --- | --- |
+| conversationalAgentSystemPrompt | AIX extension | string | System prompt defining the conversational agent persona |
 
 ## 3.10 Published Works
 
@@ -399,7 +418,7 @@ Without a standard mode declaration, agents default to their training bias — t
 
 ```json
 {
-  "aix": "2.4",
+  "aix": "2.5",
   "agent": {
     "id": "rosie",
     "role": "chief_of_staff",
@@ -426,7 +445,7 @@ Behavioral mode transitions must be explicit. An agent must not self-transition 
 
 ```json
 {
-  "aix": "2.4",
+  "aix": "2.5",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
   "meta": { "requestId": "req_abc123", "timestamp": "2026-05-01T09:00:00Z", "agentMode": "orchestrator" }
 }
@@ -488,7 +507,7 @@ Every AIX-compliant module carries a manifest object:
 
 ```json
 {
-  "aixVersion": "2.4",
+  "aixVersion": "2.5",
   "moduleId": "newsletter-studio",
   "moduleType": "publishing",
   "displayName": "Newsletter Studio",
@@ -500,6 +519,14 @@ Every AIX-compliant module carries a manifest object:
   "billing": { "model": "per_use", "unit": "generation" }
 }
 ```
+
+**`billing` (amended at 2.5).** `billing` takes exactly one of two shapes. A metered module declares `model` and `unit`, as in the example above. A module that is part of the platform at no separate charge declares `{ "pricingTier": "included" }`, and may add `meteringEvents`, an optional array of objects with `eventType`, `description` and `unitLabel` string properties, to report usage without charging for it:
+
+```json
+"billing": { "pricingTier": "included" }
+```
+
+`included` is the only `pricingTier` value this version defines. Each shape has only the properties named here: `meteringEvents` belongs to the `included` shape alone, and each `meteringEvents` entry requires all three of `eventType`, `description` and `unitLabel`, each a non-empty string. A manifest never carries both shapes, and a validator accepts either one, not a mixture.
 
 > **Slug-to-camelCase rule:** The module's `app_id` is dash-case (`newsletter-studio`). The AIX module key uses camelCase for the identifier segment (`newsletterStudio`) — this is the first module identifier in this document where that conversion actually derives mechanically; `emailStudio` (retired at 2.4, §7.7) never did, under either app_id this module has carried. The dash-case slug is used in routing and database storage only; the camelCase form is the canonical AIX key.
 
@@ -743,6 +770,8 @@ Registered by chapter 13's UMA 3.0 contract structure. These keys extend the `um
 | publishingModule_emailStudio_issueDate | publishingModule_newsletterStudio_issueDate | 2.4 |
 | bank (persona field, §3.4) | bankName | 2.4 (2026-10-20) |
 | references (persona field, §3.4) | businessReferences | 2.4 (2026-10-20) |
+| trusted (persona tier value, §12.4) | professional | 2.5 |
+| sensitive (persona tier name, §12.4) | private | 2.5 |
 
 ## 7.8 Deprecation Policy (new at 2.4)
 
@@ -766,7 +795,7 @@ Every AIX message is wrapped in an envelope. The `aix` field carries the specifi
 
 ```json
 {
-  "aix": "2.4",
+  "aix": "2.5",
   "id": "uuid-v4",
   "timestamp": "ISO-8601",
   "task": { "type": "...", "provider": "...", "model": "..." },
@@ -999,7 +1028,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.4",
+  "aix": "2.5",
   "workflow": {
     "id": "uuid",
     "name": "Research → Write → Synthesize Voice",
@@ -1033,7 +1062,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.4",
+  "aix": "2.5",
   "comparison": {
     "task": { "type": "voice_synthesis" },
     "input": { "text": "Hello, this is a comparison test.", "language": "en-US" },
@@ -1113,7 +1142,7 @@ A user-suggested namespace should be a fill-in-the-blank exercise against a clon
 {
   "namespace_id": "{namespaceName}",
   "capabilities": ["records:read"],
-  "tiers": ["public", "professional", "sensitive"],
+  "tiers": ["public", "professional", "private"],
   "lifetimes_supported": ["persistent", "session", "single-read"],
   "resource_scopes": ["{resourceClass1}", "{resourceClass2}"],
   "obligations": [],
@@ -1156,7 +1185,7 @@ Persona-Editorial is a Stage 1 addition, migrating whatever document currently g
 
 Five namespace-specific capabilities (§12.3's own escape valve), not the template's generic `records:read` default. `persistent` is the only supported grant lifetime — an agent credential is a standing identity across many dispatches, not a per-dispatch grant. Resource scoping is namespace-wide in v1, per-workstream scoping deferred to Phase 2.
 
-**Tier axis — documented-equivalent, not "not used."** Every field on a `dispatches` row sits at the same sensitivity level — there is no sub-classification within this namespace analogous to Persona's public/professional/sensitive split.
+**Tier axis — documented-equivalent, not "not used."** Every field on a `dispatches` row sits at the same sensitivity level — there is no sub-classification within this namespace analogous to Persona's public/professional/private split.
 
 **Conformance target: incubation-profile (§12.12), not full.** `dispatch-queue`'s v1 auth model runs over `stdio` with local trust — "who is this caller really" is NOT cryptographically enforced in v1; the relay trusts its own local process boundary rather than verifying per-agent identity. Full registry conformance is explicitly Phase 2/3 work for this namespace.
 
@@ -1182,20 +1211,18 @@ This capability list is the runtime grant vocabulary a `permissionScopes` declar
 
 **This axis has real, verified, shipping prior art in Persona — the one part of this contract with a genuine production reference.**
 
-Persona implements a per-field, three-way tier classification, with two parallel naming schemes deliberately mapped to each other:
-- DB column values (`permission_tier`, `migrations/001_baseline.sql:100-101`'s `CHECK (permission_tier IN ('public', 'trusted', 'private'))`): `public` / `trusted` / `private`.
-- UI-facing tier names (`solo-trillion-frontend/src/data/personaData.js:108-112`): `Public` / `Professional` / `Sensitive`.
-- Explicit bidirectional mapping (`solo-trillion-frontend/src/components/persona/PersonaModule.jsx:22-33`):
-  ```js
-  const backendToFrontendTier = { public: 'public', trusted: 'professional', private: 'sensitive' };
-  const frontendToBackendTier = { public: 'public', professional: 'trusted', sensitive: 'private' };
-  ```
+Persona implements a per-field, three-way tier classification. **As of 2.5 the stored values and the displayed names are one vocabulary:** `public`, `professional` and `private`, shown to the author as Public, Professional and Private.
+- DB column values (`permission_tier`, `supabase/migrations/20261024_tier_vocabulary_contract.sql:145`): `CHECK (permission_tier IN ('public', 'professional', 'private'))`.
+- UI-facing tier names (`solo-trillion-frontend/src/data/personaData.js:184-188`, `tierConfig`): `Public` / `Professional` / `Private`.
+- **Deprecated aliases (§7.7, §7.8).** Through 2.4 this section described the stored value `trusted` for the middle tier and the displayed name `Sensitive` for the most restricted tier, with a two-way mapping between the stored and displayed words. Both are deprecated: `trusted` is an alias of `professional`, and `sensitive` is an alias of `private`. A reader MAY map an alias to the tier it names, and writers SHOULD use the three current values; this standard does not require an implementation to accept an alias as input. Nothing requires an emergency migration (§7.8).
 
-Tier is assigned per field, not per category. Read-time gating is a simple hierarchy comparison (`personaData.js:184-187`):
+Tier is assigned per field, not per category. Read-time gating is a simple hierarchy comparison (`personaData.js:254-260`, `shouldIncludeField`; the tier list is `personaData.js:191`):
 ```js
+export const TIER_KEYS = Object.keys(tierConfig);   // 'public', 'professional', 'private': least to most restricted
 function shouldIncludeField(fieldTier, filterTier) {
-  const hierarchy = { public: 0, professional: 1, sensitive: 2 };
-  return hierarchy[fieldTier] <= hierarchy[filterTier];
+  const field = TIER_KEYS.indexOf(fieldTier);
+  const filter = TIER_KEYS.indexOf(filterTier);
+  return field !== -1 && filter !== -1 && field <= filter;   // an unknown tier is excluded
 }
 ```
 
@@ -1259,7 +1286,7 @@ Explicit-at-agent-registration. No blanket-future-namespace grants. Adding a nam
 
 **1. Payload-embedding — Public-tier values only.** A reads a value under its own grant and embeds the raw value directly into B's handoff payload. Restricted to Public-tier data. The value carries forward, attached to it, whatever obligations were attached to A's read grant. B is REQUIRED to treat an obligation-bearing embedded value as bound by its attached obligations — `session-only-use` bars persistence past B's current session; `redact-before-persist` requires masking before any write B makes; `no-further-forward` bars B from embedding that same value into a further handoff to C. **This is squarely modality (3) — advisory, not mechanically enforced.** This section specifies the constraint and requires it be declared and carried; enforcement rests on agent compliance plus post-hoc audit (§12.7).
 
-**2. Grant-forwarding transaction — required for Professional and Sensitive-tier values.** A requests a grant-forwarding transaction that gives B its own scoped, time-limited, capability-limited grant derived from A's grants — never broader than A's own grants, and audited as a distinct grant issuance (§12.7, including its own obligation set). Professional-tier values require grant-forwarding, not just Sensitive-tier, since Persona's own Professional-tier definition ("released to agents you specifically approve," §12.4) already implies a per-agent approval step that payload-embedding's looser obligation-carrying model doesn't provide. Only Public-tier values may cross via the lighter payload-embedding path.
+**2. Grant-forwarding transaction — required for Professional and Private-tier values.** A requests a grant-forwarding transaction that gives B its own scoped, time-limited, capability-limited grant derived from A's grants — never broader than A's own grants, and audited as a distinct grant issuance (§12.7, including its own obligation set). Professional-tier values require grant-forwarding, not just Private-tier, since Persona's own Professional-tier definition ("released to agents you specifically approve," §12.4) already implies a per-agent approval step that payload-embedding's looser obligation-carrying model doesn't provide. Only Public-tier values may cross via the lighter payload-embedding path.
 
 **What distinguishes B's independently-granted access from an obligation-bearing embedded value:** if B separately holds its OWN grant to the same underlying namespace/resource, B's use of that independently-read copy is governed by B's OWN grant and its OWN obligations — not by whatever obligation traveled with a DIFFERENT copy A happened to embed in a payload. The obligation attaches to the specific value-instance that crossed via the handoff, not to the underlying canonical fact itself.
 
@@ -1635,7 +1662,7 @@ States the primitive's current version and per-primitive definition of a breakin
 **Required content:**
 
 - **Contract version** — semver string (initial: `1.0.0`)
-- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.4`)
+- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.5`)
 - **Breaking change definition** — primitive-specific list of what constitutes a breaking change. Generic lists are insufficient; each entry must name a specific input or behavior. Example for `confirmModal`:
   - Removing `onConfirm` as a required input
   - Adding a new required input
@@ -1689,7 +1716,7 @@ To add a new key: (1) propose with full four-part hierarchy and plain-English de
 | Provider Council | Implementation feedback and provider registry |
 | Community Contributors | Pull requests, issues, and proposals |
 
-This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.4 has been ratified by a Technical Steering Committee or Provider Council.
+This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.5 has been ratified by a Technical Steering Committee or Provider Council.
 
 
 
@@ -1757,6 +1784,8 @@ This is the external-standard governance model this project aspires to as AIX op
 
 AIX-compliant implementations MAY ship a single-primary subset of `media[]` before supporting the full array. The subset stores one Medium object (the primary one) and applies Resolution Rule Step 2 directly. The full array is purely additive: a later upgrade adds the array shape without breaking the subset implementation.
 
+**Flat storage (2.5).** An implementation using the subset MAY keep the primary medium's name as the flat persona field `mediumName` (§3.2) instead of a Medium object. The flat field is the name of the primary Medium and carries only that name; `mediumType`, `mediumBrand`, `mediumTagline` and `mediumUrl` come from the full Medium object when an implementation adds it.
+
 The Solo Trillion reference implementation uses this staging pattern — single-primary subset at beta launch (May 2026), full array post-beta.
 
 ### E.2 Module Manifest — Staged Rollout
@@ -1788,6 +1817,20 @@ Persona is an incubation-profile reference only (§12.12), not "the reference im
 # 16. Changelog
 
 > **Note on section references within entries below.** Version 2.4 restructured this document's own chapter order — Module Manifest Standard was promoted from a subsection to its own chapter, and the Canonical Registry Contract and UMA 3.0 Primitive Contract Structure were inserted as new chapters 12–13. Entries for Version 2.3 and earlier cite section numbers as they stood in that version's own numbering at the time of ratification, per changelog-integrity discipline — not this document's current chapter numbers. Several of those old citations (`§5.1`, `§5.2`, `§6.2`, `§7.3`, `§8.1`) now also exist as headings in the current document but name different content there. Consult the Version 2.4 entry's own chapter-by-chapter list, immediately below, for what actually changed and where it lives today.
+
+## Version 2.5 — December 2026
+
+Minor version: additive (§14.2: new optional fields and additive features). Ratifies fifteen persona field keys, narrows one definition, settles the persona tier vocabulary, adds a value-type column for scalar persona fields, and admits a second `billing` shape in the module manifest. No ratified key is renamed or removed (§14.3): the keys below that replace implementation keys were never ratified under the old names. The narrowing of `resume` (§3.2) is a clarification, not a retroactive change under §14.3: the key keeps its meaning as the author's career summary, and the biography half of its old description now has its own keys (`biographyShort`, `biographyMedium`, `biographyLong`). Every surface that stamps an AIX version moves to 2.5 with this document (the version invariant above).
+
+| Area | Change |
+| --- | --- |
+| Version line and examples (UPDATED) | The version line reads 2.5. The envelope examples' `aix` literal and the manifest example's `aixVersion` read `"2.5"`. |
+| Chapter 3 (UPDATED) | §3.1 to §3.4 and §3.6 to §3.9 gain a Value type column: every scalar persona field is a `string`, and a blank is the empty string, never null. §3.5's Type column and §3.10's typed fields are unchanged. New keys: `image` (Schema.org `image`, URL form, §3.1); `biographyShort`, `biographyMedium`, `biographyLong`, `tagline`, `mediumName` (flat), `speakingTopics`, `speakingSessionDescriptions`, `speakingTechnicalRequirements`, `voiceGuidelines` (flat) and `preferredWritingFocus` (§3.2); `brandGuidelines` (§3.3); `addressBank`, `bankRoutingCode` and `bankAccountNumber` (§3.4). `resume` is narrowed to a career summary and points to the biography keys. The §3.4 note that left the three bank keys pending is rewritten: they are ratified under the new names, and the earlier implementation names were never ratified. Each new key passed the §2.6 tests that apply; hierarchy does not apply to a bare persona key (§2.3). Full words are used in place of `bio` and `tech`, which §2.4 does not permit. |
+| Appendix E.1 (UPDATED) | Flat storage of the primary medium's name: the single-primary subset may keep it as the persona field `mediumName`, the name of the primary Medium, with no other Medium property. |
+| Chapter 5 (UPDATED) | §5.2: `billing` takes exactly one of two shapes, `model` and `unit`, or `pricingTier` (`included`, the only value defined) with optional `meteringEvents`. A validator accepts either, not a mixture. |
+| Chapter 7 (UPDATED) | §7.7 deprecates the persona tier value `trusted` in favor of `professional` and the tier name `sensitive` in favor of `private`, per §7.8. Both remain valid to read. |
+| Chapter 12 (UPDATED) | The persona tier vocabulary is `public`, `professional`, `private`, stored and displayed, in §12.2.1's template, §12.4 and §12.9. §12.4 no longer describes a two-way mapping between stored and displayed words, and its code citations now point at the current files. The 2.2 and 2.4 changelog rows below keep the old words as history. |
+| Chapter 16 (UPDATED) | This entry. |
 
 ## Version 2.4 — August 2026
 
