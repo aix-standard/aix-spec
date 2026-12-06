@@ -1,6 +1,6 @@
 # AIX — AI Interchange Standard
 
-**Version 2.5 · December 2026**
+**Version 2.6 · December 2026**
 
 | Author: Michael Tchong, Ubertrends LLC · License: Apache 2.0 (Open Standard) |
 | --- |
@@ -9,7 +9,7 @@
 
 ---
 
-> **Version invariant.** AIX is one standard with one version. There is no envelope standard and a separate content or registry standard carrying its own number — that model produced the divergence AIX 2.4 exists to close. Every surface in this repository that stamps an AIX version — code literals, database rows, seed scripts, frontmatter, primitive contracts — moves together when the version changes. None moves independently by surface, by document, or by "addendum" status. A future minor version that adds capability without changing this document's own naming/envelope/registry rules still bumps this one number, in this one document, everywhere at once.
+> **Version invariant.** AIX is one standard with one version. There is no envelope standard and a separate content or registry standard carrying its own number — that model produced the divergence AIX 2.4 exists to close. This document, its publication and its own examples move together when the version changes; none moves independently by surface, by document, or by "addendum" status. An implementation stamps the version it conforms to — in code literals, database rows, seed scripts, frontmatter or primitive contracts — and moves that stamp when it adopts a later version, all of its stamps at once. A future minor version that adds capability without changing this document's own naming/envelope/registry rules still bumps this one number.
 
 ---
 
@@ -418,7 +418,7 @@ Without a standard mode declaration, agents default to their training bias — t
 
 ```json
 {
-  "aix": "2.5",
+  "aix": "2.6",
   "agent": {
     "id": "rosie",
     "role": "chief_of_staff",
@@ -445,7 +445,7 @@ Behavioral mode transitions must be explicit. An agent must not self-transition 
 
 ```json
 {
-  "aix": "2.5",
+  "aix": "2.6",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
   "meta": { "requestId": "req_abc123", "timestamp": "2026-05-01T09:00:00Z", "agentMode": "orchestrator" }
 }
@@ -507,7 +507,7 @@ Every AIX-compliant module carries a manifest object:
 
 ```json
 {
-  "aixVersion": "2.5",
+  "aixVersion": "2.6",
   "moduleId": "newsletter-studio",
   "moduleType": "publishing",
   "displayName": "Newsletter Studio",
@@ -795,7 +795,7 @@ Every AIX message is wrapped in an envelope. The `aix` field carries the specifi
 
 ```json
 {
-  "aix": "2.5",
+  "aix": "2.6",
   "id": "uuid-v4",
   "timestamp": "ISO-8601",
   "task": { "type": "...", "provider": "...", "model": "..." },
@@ -939,6 +939,31 @@ The `content_authoring` task type enables AI-generated content carrying full aut
 }
 ```
 
+### Research record (new at 2.6)
+
+A research record is one item in an author's research library: a source the author saved, an excerpt or note about a source, or a piece of the author's own past writing. When a record crosses a message boundary it is a JSON object with the members below. This version registers the members and their two vocabularies; a task input that carries a list of records names the list in its own schema.
+
+| Member | Type | Required | Meaning | Source |
+| --- | --- | --- | --- | --- |
+| `identifier` | string | no | The identifier of the item the record was imported from, in the system it came from. A source text and a note imported from the same item share it, so `identifier` together with `recordKind` names one record. Absent for a record added directly. | Schema.org `identifier` (Thing) |
+| `sourceUrl` | string (URL) | no | The address of the source. Present when `recordOrigin` is `pasted` or `fetched`; may be absent for `authorWork` and `starter`. | Existing, as in `researchPacket` above |
+| `title` | string | no | The source's title, or a short title for a note. | Existing, as in `citations[]` in the output above |
+| `publisher` | string | no | The publisher of the source. | Schema.org `CreativeWork.publisher` |
+| `datePublished` | string (ISO 8601 date) | no | The date the source was first published. | Schema.org `CreativeWork.datePublished` |
+| `text` | string | yes | The record's text: the source's own words for `sourceText`, the note for `curatorNote`. | Schema.org `CreativeWork.text` |
+| `keywords` | array of strings | no | Trends or topics the record is tagged with. May be empty. | Schema.org `CreativeWork.keywords` |
+| `dateAdded` | string (ISO 8601 date-time) | yes | When the record was added to the library. For an imported record this is the time of import, which is why the member is not `dateCreated`. | AIX extension |
+| `recordKind` | string | yes | What the text is. One of the `recordKind` values below. | AIX extension |
+| `recordOrigin` | string | yes | Where the record came from. One of the `recordOrigin` values below. | AIX extension |
+
+**`recordKind` values.** `sourceText`: the text, or an excerpt, of the source itself. `curatorNote`: a note about a source written by a person, not the source's own words.
+
+**`recordOrigin` values.** `pasted`: the author pasted the text; the implementation has not checked it against the source. `fetched`: the implementation retrieved the text from `sourceUrl`. `authorWork`: the author's own writing. `starter`: the record comes from a curated set the implementation provides to every author, not from this author's library; a starter record is never `pasted`.
+
+`text` here is the record's whole text. It is distinct from `citations[].text` in the output above, a passage cited in a draft; the parent object tells them apart. A record's `text` is also distinct from a task input named `text` (§9.2 and the other task schemas), which is the content a task acts on, and `identifier` is distinct from the envelope's `id` (§8.1) and `requestId` (§8.3), which identify a message, not a record. `recordKind` is distinct from `mediumType` (§3.5) and `contentType` (§3.10), and `dateAdded` from Schema.org `dateCreated`.
+
+**§2.6 tests for the eight new names.** Stranger: each name says what it holds (`recordKind` what kind of record, `recordOrigin` where it came from, `authorWork` the author's own writing). Hierarchy: not applicable, these are members of an exchange object, as `sourceUrl` and `supportingPassage` are. Abbreviation, case and redundancy: pass. Conflict: resolved as stated in the paragraph above.
+
 ## 9.2 voice_synthesis
 
 ```json
@@ -1028,7 +1053,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.5",
+  "aix": "2.6",
   "workflow": {
     "id": "uuid",
     "name": "Research → Write → Synthesize Voice",
@@ -1062,7 +1087,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.5",
+  "aix": "2.6",
   "comparison": {
     "task": { "type": "voice_synthesis" },
     "input": { "text": "Hello, this is a comparison test.", "language": "en-US" },
@@ -1520,7 +1545,9 @@ Describes the primitive's theming API — how consumers and host platforms contr
 | `--btn-glow` | box-shadow | `0 0 12px rgba(99,102,241,0.3)` | Button glow ring |
 | `--glass-pill-bg` | color | `rgba(255,255,255,0.08)` | Pill button surface |
 
-These variables are the theming API surface. Consumers override these to brand the primitive. The reference implementation's glass aesthetic defines the defaults in `index.css`.
+These variables are the theming API surface. Consumers override these to brand the primitive. The reference implementation's glass aesthetic defines the defaults in its stylesheet.
+
+**Button type.** In the reference implementation's glass aesthetic, every button label uses one type style: Montserrat Regular (weight 400), all capitals, 12.5px, letter spacing 0.10em, with 16px by 28px of padding. A small button (a compact action inside a list row, card or field) uses 11.5px and 0.12em. Spacing is given in em so it scales with the label's size. Like the variables above, this is a default of the aesthetic that a consumer may override.
 
 **`className` prop (canonical surface-injection pattern):** For primitives that render a root container with visual identity (card surface, pill surface, modal surface), declare a `className` prop that the consumer supplies. The primitive applies it to the root container; the consumer controls the visual surface treatment. Example: `Accordion` accepts `className` — Newsletter passes `"glass-card glass-card--no-glow"`, Invoice Studio may pass a different surface class. This is the theming-decoupled-from-behavior commitment made concrete: **behavior in the primitive, visual identity injected by the consumer.** Do not hardcode host glass class names inside the primitive. If the primitive has a reasonable default surface, it may use one — but the consumer must be able to override it without modifying the primitive.
 
@@ -1662,7 +1689,7 @@ States the primitive's current version and per-primitive definition of a breakin
 **Required content:**
 
 - **Contract version** — semver string (initial: `1.0.0`)
-- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.5`)
+- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.6`)
 - **Breaking change definition** — primitive-specific list of what constitutes a breaking change. Generic lists are insufficient; each entry must name a specific input or behavior. Example for `confirmModal`:
   - Removing `onConfirm` as a required input
   - Adding a new required input
@@ -1716,7 +1743,7 @@ To add a new key: (1) propose with full four-part hierarchy and plain-English de
 | Provider Council | Implementation feedback and provider registry |
 | Community Contributors | Pull requests, issues, and proposals |
 
-This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.5 has been ratified by a Technical Steering Committee or Provider Council.
+This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.6 has been ratified by a Technical Steering Committee or Provider Council.
 
 
 
@@ -1818,6 +1845,17 @@ Persona is an incubation-profile reference only (§12.12), not "the reference im
 
 > **Note on section references within entries below.** Version 2.4 restructured this document's own chapter order — Module Manifest Standard was promoted from a subsection to its own chapter, and the Canonical Registry Contract and UMA 3.0 Primitive Contract Structure were inserted as new chapters 12–13. Entries for Version 2.3 and earlier cite section numbers as they stood in that version's own numbering at the time of ratification, per changelog-integrity discipline — not this document's current chapter numbers. Several of those old citations (`§5.1`, `§5.2`, `§6.2`, `§7.3`, `§8.1`) now also exist as headings in the current document but name different content there. Consult the Version 2.4 entry's own chapter-by-chapter list, immediately below, for what actually changed and where it lives today.
 
+## Version 2.6 — December 2026
+
+Minor version: additive (§14.2: new optional fields and additive features). Registers the research record and its two vocabularies. No ratified key is renamed or removed (§14.3). The version line and this document's own examples move to 2.6; an implementation moves its own version stamps when it adopts 2.6.
+
+| Area | Change |
+| --- | --- |
+| Version line and examples (UPDATED) | The version line reads 2.6. The envelope examples' `aix` literal, the manifest example's `aixVersion` and the contract example's locked version read 2.6, and §14.4 counts versions through 2.6. |
+| Version invariant (UPDATED) | The invariant now separates the standard from its implementations: this document, its publication and its examples move together; an implementation moves all of its own stamps together when it adopts a version. The earlier wording required every stamp in the reference implementation to move with the document, which the reference implementation did not do. No key or rule of naming changes. |
+| Chapter 9 (UPDATED) | §9.1 gains the research record: ten members, of which `sourceUrl` and `title` were already in use in §9.1 and eight are new. Five come from Schema.org (`identifier`, `publisher`, `datePublished`, `text`, `keywords`) and three are AIX extensions (`dateAdded`, `recordKind`, `recordOrigin`). `recordKind` takes `sourceText` or `curatorNote`; `recordOrigin` takes `pasted`, `fetched`, `authorWork` or `starter`. Each new name passed the §2.6 tests that apply. No task input carries a list of records yet; the list is named when a task schema adds it. |
+| Chapter 16 (UPDATED) | This entry. |
+
 ## Version 2.5 — December 2026
 
 Minor version: additive (§14.2: new optional fields and additive features). Ratifies fifteen persona field keys, narrows one definition, settles the persona tier vocabulary, adds a value-type column for scalar persona fields, and admits a second `billing` shape in the module manifest. No ratified key is renamed or removed (§14.3): the keys below that replace implementation keys were never ratified under the old names. The narrowing of `resume` (§3.2) is a clarification, not a retroactive change under §14.3: the key keeps its meaning as the author's career summary, and the biography half of its old description now has its own keys (`biographyShort`, `biographyMedium`, `biographyLong`). Every surface that stamps an AIX version moves to 2.5 with this document (the version invariant above).
@@ -1830,6 +1868,7 @@ Minor version: additive (§14.2: new optional fields and additive features). Rat
 | Chapter 5 (UPDATED) | §5.2: `billing` takes exactly one of two shapes, `model` and `unit`, or `pricingTier` (`included`, the only value defined) with optional `meteringEvents`. A validator accepts either, not a mixture. |
 | Chapter 7 (UPDATED) | §7.7 deprecates the persona tier value `trusted` in favor of `professional` and the tier name `sensitive` in favor of `private`, per §7.8. Both remain valid to read. |
 | Chapter 12 (UPDATED) | The persona tier vocabulary is `public`, `professional`, `private`, stored and displayed, in §12.2.1's template, §12.4 and §12.9. §12.4 no longer describes a two-way mapping between stored and displayed words, and its code citations now point at the current files. The 2.2 and 2.4 changelog rows below keep the old words as history. |
+| Chapter 13 (UPDATED) | §13.2.9 describes the glass aesthetic's button type: Montserrat Regular (400), all capitals, 12.5px at letter spacing 0.10em, and 11.5px at 0.12em on a small button. It describes a default that consumers may override; no key, rule or conformance requirement changes. The text was republished under the same version; the publication bundle id distinguishes it from the earlier 2.5 bundles. |
 | Editorial | Internal references carried from the 2.3 and 2.4 text were restated in public terms: the reference implementation and host application in place of internal shorthand, planned registries in place of internal workstream names, generic ratification passes in place of change numbers, and changelog rows that narrated internal verification now state only what changed. The only edit to the Version 2.3 entry is in its "Audit contract (NEW)" row, where an internal-shorthand phrase became "the reference implementation". No key, rule or conformance requirement changed, and the version is unchanged. |
 | Chapter 16 (UPDATED) | This entry. |
 

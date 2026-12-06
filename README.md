@@ -1,7 +1,7 @@
 # AIX — AI Interchange Standard
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/version-2.5-green.svg)](spec/AIX-Standard.md)
+[![Version](https://img.shields.io/badge/version-2.6-green.svg)](spec/AIX-Standard.md)
 [![Status](https://img.shields.io/badge/status-ratified-brightgreen.svg)](spec/AIX-Standard.md)
 
 **An open standard for naming, exchanging data, and establishing interoperability between generative AI tools, agents, and applications.**
@@ -32,7 +32,7 @@ Every AIX message wraps in a standard envelope:
 
 ```json
 {
-  "aix": "2.5",
+  "aix": "2.6",
   "id": "uuid-v4",
   "timestamp": "2026-05-01T09:00:00Z",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
@@ -65,7 +65,8 @@ AIX is one standard with one version — there is no separately-versioned envelo
 
 | Version | Status | Date | Summary |
 | --- | --- | --- | --- |
-| [v2.5](spec/AIX-Standard.md) | Ratified | December 2026 | Additive minor version: fifteen persona field keys ratified, `resume` narrowed to a career summary, persona tier vocabulary settled as `public`, `professional`, `private` (`trusted` and `sensitive` deprecated), a value-type column for scalar persona fields, and a second `billing` shape in the module manifest. No ratified key renamed or removed. |
+| [v2.6](spec/AIX-Standard.md) | Ratified | December 2026 | Additive minor version: the research record (§9.1), ten members for one item of an author's research library, eight of them new names from Schema.org or AIX, with two vocabularies, `recordKind` and `recordOrigin`. No ratified key renamed or removed. |
+| v2.5 | Ratified | December 2026 | Additive minor version: fifteen persona field keys ratified, `resume` narrowed to a career summary, persona tier vocabulary settled as `public`, `professional`, `private` (`trusted` and `sensitive` deprecated), a value-type column for scalar persona fields, and a second `billing` shape in the module manifest. No ratified key renamed or removed. |
 | v2.4 | Ratified | August 2026 | Converges AIX Standard v2.2, the AIX 2.3 Canonical Registry Contract, and the UMA 3.0 Contract Meta-Framework's contract structure (its §3, in full) and key families into one document, one standard, one version — supersedes v2.2 and v2.3's two-standards framing (both physically inlined here). Module Manifest Standard promoted to its own chapter; Canonical Registry Contract and UMA 3.0 Primitive Contract Structure added as new chapters. |
 | [v2.3](spec/aix-2.3-canonical-registry-contract.md) | Ratified | August 2026 | Canonical Registry Contract addendum — capability, tier, lifetime, resource-scope, and obligations axes for scoped agent reads; grant tuple; audit contract; cross-agent handoff fix, additive at the time — did not modify v2.2's naming/envelope rules. **Superseded by v2.4**, which physically inlines this contract as chapter 12. |
 | [v2.2](spec/AIX-v2.2.md) | Ratified | May 2026 | Module manifest standard, `format` replaces `documentType`, Published Works registry, UMA Platform keys. **Superseded by v2.4**, which physically inlines this document. |
@@ -77,6 +78,10 @@ AIX is one standard with one version — there is no separately-versioned envelo
 **[→ Read the full specification](spec/AIX-Standard.md)**
 
 ---
+
+## What's New in 2.6
+
+- **Research record** (§9.1) — one item of an author's research library as it crosses a message boundary: `identifier`, `sourceUrl`, `title`, `publisher`, `datePublished`, `text`, `keywords`, `dateAdded`, `recordKind` (`sourceText`, `curatorNote`) and `recordOrigin` (`pasted`, `fetched`, `authorWork`, `starter`). Five names come from Schema.org `CreativeWork` and `Thing`; `dateAdded`, `recordKind` and `recordOrigin` are AIX extensions.
 
 ## What's New in 2.5
 
@@ -153,13 +158,13 @@ with each release, and the standard itself carries no provenance of its own: a
 document that describes its own build has bytes that depend on how it was
 built, and those bytes are what implementers compare.
 
-**Version 2.5 · December 2026**
+**Version 2.6 · December 2026**
 
 | | |
 | --- | --- |
-| Bundle | `674607c15f609daae86af912092118ac` |
-| Canonical sha256 | `c7b688862d9f5e640504d8c547e231a8990e714347e876b81beb9851c06a8276` (sha256 of the canonical standard this release was derived from) |
-| Derived from | `58100935daa8cec3fab090e2fb1fd5988d63fd41f8739b4122e1a5654d03a52f` (sha256 of `spec/AIX-Standard.md`) |
+| Bundle | `493e8c88cebc2b5d28270da641ee15bd` |
+| Canonical sha256 | `da6f058d4f00af9e48cb615ab85879860676ff6f2e2517ed89fb2ebd9204d543` (sha256 of the canonical standard this release was derived from) |
+| Derived from | `4667e21a223ccf5abd46b348cb62134ca4f0c4131d204400a014664da90f4c3e` (sha256 of `spec/AIX-Standard.md`) |
 
 `spec/AIX-Standard.md` is derived from a single canonical source by removing the
 internal-only sections that source marks. No copy of the standard is edited by
