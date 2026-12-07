@@ -1,6 +1,6 @@
 # AIX — AI Interchange Standard
 
-**Version 2.6 · December 2026**
+**Version 2.7 · December 2026**
 
 | Author: Michael Tchong, Ubertrends LLC · License: Apache 2.0 (Open Standard) |
 | --- |
@@ -418,7 +418,7 @@ Without a standard mode declaration, agents default to their training bias — t
 
 ```json
 {
-  "aix": "2.6",
+  "aix": "2.7",
   "agent": {
     "id": "rosie",
     "role": "chief_of_staff",
@@ -445,7 +445,7 @@ Behavioral mode transitions must be explicit. An agent must not self-transition 
 
 ```json
 {
-  "aix": "2.6",
+  "aix": "2.7",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
   "meta": { "requestId": "req_abc123", "timestamp": "2026-05-01T09:00:00Z", "agentMode": "orchestrator" }
 }
@@ -507,7 +507,7 @@ Every AIX-compliant module carries a manifest object:
 
 ```json
 {
-  "aixVersion": "2.6",
+  "aixVersion": "2.7",
   "moduleId": "newsletter-studio",
   "moduleType": "publishing",
   "displayName": "Newsletter Studio",
@@ -656,6 +656,8 @@ Key version markers:
 | writingAgent_config_default_systemPrompt | string | 2.0* | Default Writing Agent system prompt |
 | writingAgent_config_default_outputRules | string | 2.0* | Default output rules |
 
+> Format names added at 2.7 (§9.1): `article`, `review`, `firstLook`, `trend`. They are used as `contentBrief.format` values; this version registers no `writingAgent_format_*` keys for them.
+
 ## 7.3 Research Agent
 
 | Canonical Key | Type | Ver | Description |
@@ -795,7 +797,7 @@ Every AIX message is wrapped in an envelope. The `aix` field carries the specifi
 
 ```json
 {
-  "aix": "2.6",
+  "aix": "2.7",
   "id": "uuid-v4",
   "timestamp": "ISO-8601",
   "task": { "type": "...", "provider": "...", "model": "..." },
@@ -964,6 +966,101 @@ A research record is one item in an author's research library: a source the auth
 
 **§2.6 tests for the eight new names.** Stranger: each name says what it holds (`recordKind` what kind of record, `recordOrigin` where it came from, `authorWork` the author's own writing). Hierarchy: not applicable, these are members of an exchange object, as `sourceUrl` and `supportingPassage` are. Abbreviation, case and redundancy: pass. Conflict: resolved as stated in the paragraph above.
 
+### Writing request and result (new at 2.7)
+
+This version names the list of research records a `content_authoring` input carries, adds the author's own view and the topic to `contentBrief`, registers four format names, and adds two output members that record how each piece of the draft is supported. The new input and output members are optional; a request or result without them stays valid. Within a card or unit that is present, the members marked required must be present.
+
+**Input.**
+
+| Member | Parent | Type | Required | Meaning | Source |
+| --- | --- | --- | --- | --- | --- |
+| `sources` | input | array of research records | no | The records the draft may rest on, in order. Each element is a research record as registered at 2.6, above. A card's `sourceIndex` is a position in this list, counting from 0. | AIX extension |
+| `topic` | `contentBrief` | string | no | The topic of the piece. | Existing, as in `researchPacket` above |
+| `narrativeAngle` | `contentBrief` | string | no | The angle the piece takes on the topic. | Existing, as in `researchPacket` above |
+| `authorTake` | `contentBrief` | string | no | The author's own view on the topic, in the author's words. | AIX extension |
+
+`topic` and `narrativeAngle` keep their meaning from `researchPacket`; in `contentBrief` they state what the author asks for, in `researchPacket` what the research found. The parent object tells them apart.
+
+**Format names.** `contentBrief.format` takes a registered format name. §7.2 registers `default`, `meetingBrief`, `executiveBrief`, `competitiveAnalysis`, `newsletter` and `linkedinPost`; this version adds `article` (a long-form article built from fact cards), `review` (a product the author has tested), `firstLook` (a product the author has not tested) and `trend` (a trend piece). The list is open: a later version may register more. `article` is a new format name; it is not the deprecated `documentType_article` key, which still maps to `default` (§7.7). Each format defines its own outline role ids and their labels; this standard does not register them.
+
+**Output.**
+
+| Member | Parent | Type | Required | Meaning | Source |
+| --- | --- | --- | --- | --- | --- |
+| `cards` | output | array of objects | no | The fact cards the draft rests on. | AIX extension |
+| `cardId` | `cards[]` | string | yes | The card's identifier, unique within the result. | AIX extension |
+| `sourceIndex` | `cards[]` | integer | no | The position in `sources` of the record the quote comes from. Absent on an author card, whose quote comes from `authorTake`; an absent `sourceIndex` means the author's own words. | AIX extension |
+| `quote` | `cards[]` | string | yes | A passage copied exactly from the record's `text`, or from `authorTake` for an author card. | AIX extension |
+| `figures` | `cards[]` | array of strings | no | The numbers in the quote, each written as the quote writes it. May be empty. | AIX extension |
+| `checkedUnits` | output | array of objects | no | Every piece of the draft that was checked, in document order, including units that were cut. | AIX extension |
+| `unitId` | `checkedUnits[]` | string | yes | The unit's identifier, unique within the result. | AIX extension |
+| `unitKind` | `checkedUnits[]` | string | yes | What the unit is. One of the `unitKind` values below. | AIX extension |
+| `outlineRole` | `checkedUnits[]` | string | no | The part of the outline the unit belongs to: a role id the format defines, or `title` for the title. | AIX extension |
+| `text` | `checkedUnits[]` | string | yes | The unit's text as checked. | Schema.org `CreativeWork.text` |
+| `state` | `checkedUnits[]` | string | yes | The unit's support state. One of the `state` values below. | AIX extension |
+| `evidenceClass` | `checkedUnits[]` | array of strings | no | The classes of evidence the unit cites, from the `evidenceClass` values below. Empty when it cites nothing. | AIX extension |
+| `citedCardIds` | `checkedUnits[]` | array of strings | no | The `cardId` of each card the unit cites. Empty when it cites nothing. | AIX extension |
+
+**`unitKind` values.** `sentence`, `title`, `heading`, `listItem`, `tableCell`, `caption`. `unitKind` is `title` exactly when `outlineRole` is `title`. A heading whose text is the format's label for an outline role is not checked and is not a unit; any other heading is.
+
+**`state` values.** A stored result uses six:
+
+- `sourceVerified`: the unit is supported by quotes from `sourceText` records whose `recordOrigin` is `fetched` or `starter`. An implementation may withhold this state from `starter` text and record such a unit as `supportedBySuppliedText`.
+- `supportedBySuppliedText`: the unit is supported by quotes from text the author supplied (`pasted`, `authorWork`), from a `curatorNote`, or from `starter` text where the implementation withholds `sourceVerified`. Such a unit is never `sourceVerified`.
+- `authorsOwn`: the unit cites author cards and says what the author wrote.
+- `authorsView`: the unit cites nothing and states no fact; it is the author's view.
+- `cut`: the unit cites a card and its cited quotes do not support it, or it cites a `cardId` that does not exist. A cut unit is not delivered.
+- `unresolved`: the unit cites nothing and states a fact. The stored result keeps `unresolved`; the author's confirmation or deletion shows only in an applied view.
+
+**A unit that cites more than one class.** Each evidence class (below) has a best state it can reach: `fetched` reaches `sourceVerified`; `starter` reaches `sourceVerified`, or `supportedBySuppliedText` where the implementation withholds `sourceVerified` from `starter` text; `pasted`, `authorWork` and `curatorNote` reach `supportedBySuppliedText`; `authorTake` reaches `authorsOwn`. A unit that cites a `cardId` that does not exist is `cut`. Otherwise the unit's cited cards are grouped by the best state their class reaches, and each group is tried alone, strongest first (`sourceVerified`, then `supportedBySuppliedText`, then `authorsOwn`): the unit takes the state of the first group whose quotes alone support it. If it cites more than one group, no single group supports it, and all its cited quotes together do, it takes the state of the weakest group it cites. Otherwise it is `cut`.
+
+A seventh value, `authorConfirmed`, marks an `unresolved` unit the author has confirmed. It appears only in an applied view, the result with the author's confirmations and deletions applied, never in a stored result.
+
+**`evidenceClass` values.** One entry for each class a unit's cited cards belong to: `fetched`, `starter`, `pasted` or `authorWork` (the `recordOrigin` of a `sourceText` record), `curatorNote` (a card from a `curatorNote` record, whatever its origin) and `authorTake` (an author card).
+
+**How `draft` is filled.** When a result carries `cards` and `checkedUnits`, `output.draft.citations[]` holds one entry for each source card that a delivered unit cites: the card's `quote` as `text`, its record's `sourceUrl` as `url`, and its record's `title` as `title` when the record has one. Author cards are not cited there. `headlineOptions` holds only the text of title units whose state is `sourceVerified`, `supportedBySuppliedText` or `authorsOwn`; an `unresolved` or `authorsView` title is not offered. `cards[]` and each unit's `citedCardIds` carry the finer mapping.
+
+The example below is illustrative; its outline role ids `intro` and `body` stand for whatever roles the format defines.
+
+```json
+"input": {
+  "voiceGuidelines": "Short, plain sentences.",
+  "sources": [
+    { "title": "Example report", "text": "Quarterly shipments rose 12 percent to 4.1 million units.",
+      "recordKind": "sourceText", "recordOrigin": "pasted",
+      "sourceUrl": "https://example.com/report", "dateAdded": "2026-12-06T08:58:30Z" }
+  ],
+  "contentBrief": {
+    "format": "trend", "topic": "Wearable shipments",
+    "narrativeAngle": "Growth is steady, not explosive",
+    "authorTake": "Buyers are replacing, not adding."
+  }
+}
+
+"output": {
+  "draft": {
+    "headlineOptions": [],
+    "citations": [{ "text": "rose 12 percent", "url": "https://example.com/report", "title": "Example report" }]
+  },
+  "cards": [
+    { "cardId": "c1", "sourceIndex": 0, "quote": "rose 12 percent", "figures": ["12"] },
+    { "cardId": "c2", "quote": "Buyers are replacing, not adding.", "figures": [] }
+  ],
+  "checkedUnits": [
+    { "unitId": "u0", "unitKind": "title", "outlineRole": "title", "text": "Wearables: steady, not explosive", "state": "unresolved", "evidenceClass": [], "citedCardIds": [] },
+    { "unitId": "u1", "unitKind": "sentence", "outlineRole": "intro", "text": "Shipments rose 12 percent.", "state": "supportedBySuppliedText", "evidenceClass": ["pasted"], "citedCardIds": ["c1"] },
+    { "unitId": "u2", "unitKind": "sentence", "outlineRole": "body", "text": "Buyers are replacing devices, not adding them.", "state": "authorsOwn", "evidenceClass": ["authorTake"], "citedCardIds": ["c2"] }
+  ],
+  "finishReason": "complete"
+}
+```
+
+`headlineOptions` is empty because the only title unit is `unresolved`. Card `c2` has no `sourceIndex`, so it is an author card.
+
+`cards[].quote` is distinct from `citations[].text`, a passage cited in a draft, though a citation's `text` is filled from a card's `quote`. `checkedUnits[].text`, a record's `text` and `citations[].text` differ by parent object. `state` is distinct from `recordKind`, and `evidenceClass` from `recordOrigin`, whose values it reuses for the record it names. `unitId` and `cardId` identify parts of one result, not a message (§8.1). The four new format names are distinct from the deprecated `documentType_*` keys (§7.7), as stated under Format names.
+
+**§2.6 tests for the new names.** Stranger: each name says what it holds. `authorTake` is the author's take; `sourceIndex` a position in `sources`; `citedCardIds` the cards a unit cites. `state` is the unit's support state: how its text is supported. `authorsOwn` reads as "the author's own words" and `authorsView` as "the author's view", both possessive, not plural. Hierarchy: not applicable, these are members of exchange objects, as the research record's are. Abbreviation: `Ids` in `citedCardIds` uses `id`, the permitted exception of §2.4. Case and redundancy: pass. Conflict: resolved as stated in the paragraph above.
+
 ## 9.2 voice_synthesis
 
 ```json
@@ -1053,7 +1150,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.6",
+  "aix": "2.7",
   "workflow": {
     "id": "uuid",
     "name": "Research → Write → Synthesize Voice",
@@ -1087,7 +1184,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.6",
+  "aix": "2.7",
   "comparison": {
     "task": { "type": "voice_synthesis" },
     "input": { "text": "Hello, this is a comparison test.", "language": "en-US" },
@@ -1689,7 +1786,7 @@ States the primitive's current version and per-primitive definition of a breakin
 **Required content:**
 
 - **Contract version** — semver string (initial: `1.0.0`)
-- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.6`)
+- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.7`)
 - **Breaking change definition** — primitive-specific list of what constitutes a breaking change. Generic lists are insufficient; each entry must name a specific input or behavior. Example for `confirmModal`:
   - Removing `onConfirm` as a required input
   - Adding a new required input
@@ -1743,7 +1840,7 @@ To add a new key: (1) propose with full four-part hierarchy and plain-English de
 | Provider Council | Implementation feedback and provider registry |
 | Community Contributors | Pull requests, issues, and proposals |
 
-This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.6 has been ratified by a Technical Steering Committee or Provider Council.
+This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.7 has been ratified by a Technical Steering Committee or Provider Council.
 
 
 
@@ -1844,6 +1941,17 @@ Persona is an incubation-profile reference only (§12.12), not "the reference im
 # 16. Changelog
 
 > **Note on section references within entries below.** Version 2.4 restructured this document's own chapter order — Module Manifest Standard was promoted from a subsection to its own chapter, and the Canonical Registry Contract and UMA 3.0 Primitive Contract Structure were inserted as new chapters 12–13. Entries for Version 2.3 and earlier cite section numbers as they stood in that version's own numbering at the time of ratification, per changelog-integrity discipline — not this document's current chapter numbers. Several of those old citations (`§5.1`, `§5.2`, `§6.2`, `§7.3`, `§8.1`) now also exist as headings in the current document but name different content there. Consult the Version 2.4 entry's own chapter-by-chapter list, immediately below, for what actually changed and where it lives today.
+
+## Version 2.7 — December 2026
+
+Minor version: additive (§14.2: new optional fields and additive features). Registers the writing request and result for `content_authoring`: the list of research records an input carries, two `contentBrief` members, four format names, and the output's fact cards and checked units with their vocabularies. No ratified key is renamed or removed (§14.3). The version line and this document's own examples move to 2.7; an implementation moves its own version stamps when it adopts 2.7.
+
+| Area | Change |
+| --- | --- |
+| Version line and examples (UPDATED) | The version line reads 2.7. The envelope examples' `aix` literal, the manifest example's `aixVersion` and the contract example's locked version read 2.7, and §14.4 counts versions through 2.7. |
+| Chapter 9 (UPDATED) | §9.1 gains the writing request and result. Input: `sources` (a list of 2.6 research records); in `contentBrief`, `authorTake` (new) and `topic` and `narrativeAngle` (existing names in a new parent); four format names, `article`, `review`, `firstLook`, `trend`, registered alongside §7.2's. Output: `cards` (`cardId`, `sourceIndex`, `quote`, `figures`; an author card has no `sourceIndex`) and `checkedUnits` (`unitId`, `unitKind`, `outlineRole`, `text`, `state`, `evidenceClass`, `citedCardIds`). `unitKind` takes `sentence`, `title`, `heading`, `listItem`, `tableCell`, `caption`; `state` takes `sourceVerified`, `supportedBySuppliedText`, `authorsOwn`, `authorsView`, `cut`, `unresolved`, and `authorConfirmed` only in an applied view; `evidenceClass` lists `fetched`, `starter`, `pasted`, `authorWork`, `curatorNote`, `authorTake`. The state of a unit that cites more than one class, and rules for filling `draft.citations[]` and `headlineOptions` when a result carries cards and units. Each new name passed the §2.6 tests that apply. |
+| Chapter 7 (UPDATED) | §7.2 notes the four format names added in §9.1. |
+| Chapter 16 (UPDATED) | This entry. |
 
 ## Version 2.6 — December 2026
 
