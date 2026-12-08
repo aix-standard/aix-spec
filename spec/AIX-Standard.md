@@ -1,6 +1,6 @@
 # AIX — AI Interchange Standard
 
-**Version 2.7 · December 2026**
+**Version 2.8 · December 2026**
 
 | Author: Michael Tchong, Ubertrends LLC · License: Apache 2.0 (Open Standard) |
 | --- |
@@ -93,7 +93,7 @@ GivenName     // PascalCase
 ```
 
 > **Layer-specific exceptions:**
-> - **Database columns** use snake_case by PostgreSQL convention. API responses, JSON exports, and all specification field names use camelCase. ORM/serialization layers handle the translation (e.g., `given_name → givenName`).
+> - **Database columns** use snake_case by PostgreSQL convention. API responses, JSON exports, and all specification field names use camelCase. ORM/serialization layers handle the translation (e.g., `given_name → givenName`). The same holds for stored vocabulary values (amended at 2.8): a value stored in snake_case or another storage form is mapped to the value this standard registers when it crosses a message boundary (e.g., `in_progress → inProgress`).
 > - **Slugs and URLs** use dash-case (e.g., `newsletter-studio`, `rss-discovery`). Slugs are identifiers in routing and storage contexts, not AIX field names, and follow web convention. Slug values are never used as AIX field keys.
 > - **Schema version strings** use the format `{type}-v{N}` (e.g., `studio-json-v1`, `canvas-document-v1`). These are opaque version identifiers, not field keys, and are exempt from the camelCase rule.
 
@@ -165,6 +165,8 @@ Before any new key is ratified, it must pass all six tests. A key that fails any
 | 4. Case Test | Is every segment in camelCase? | Any snake_case, kebab-case, or UPPER_SNAKE within a segment |
 | 5. Redundancy Test | Does any segment restate or mirror an adjacent segment? | e.g. documentType_document — concept repeated |
 | 6. Conflict Test | Does the key duplicate or closely mirror an existing canonical key? | Duplicate or near-duplicate of a ratified key |
+
+> **Module ID segments and the Redundancy Test (new at 2.8).** In a module key (§5.1), a module ID segment that repeats its module type word, as in `personaModule_persona_*` or `writingModule_writing_*`, is not a Redundancy failure: position 1 names a kind of module, position 2 one registered module.
 
 ---
 
@@ -418,7 +420,7 @@ Without a standard mode declaration, agents default to their training bias — t
 
 ```json
 {
-  "aix": "2.7",
+  "aix": "2.8",
   "agent": {
     "id": "rosie",
     "role": "chief_of_staff",
@@ -445,7 +447,7 @@ Behavioral mode transitions must be explicit. An agent must not self-transition 
 
 ```json
 {
-  "aix": "2.7",
+  "aix": "2.8",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
   "meta": { "requestId": "req_abc123", "timestamp": "2026-05-01T09:00:00Z", "agentMode": "orchestrator" }
 }
@@ -496,6 +498,7 @@ researchModule_rssDiscovery_feedUrl
 - `researchModule` — Research, discovery, and source modules
 - `writingModule` — Writing assistance and generation modules
 - `personaModule` — Identity and voice customization modules
+- `conversationalModule` — Conversational assistant modules: a chat interface that acts for the author through other modules' contracts (§7.9). New at 2.8; manifest `moduleType` `conversational`.
 
 **Module ID segment** (position 2): The registered `moduleId` in camelCase (e.g., `newsletterStudio`, `rssDiscovery`). This corresponds to the module's `app_id` slug converted to camelCase. Note: the manifest's `moduleId` field stores the dash-case slug (`"newsletter-studio"`); the AIX hierarchy key uses its camelCase equivalent (`newsletterStudio`). These are the same module — different representations for different contexts.
 
@@ -507,7 +510,7 @@ Every AIX-compliant module carries a manifest object:
 
 ```json
 {
-  "aixVersion": "2.7",
+  "aixVersion": "2.8",
   "moduleId": "newsletter-studio",
   "moduleType": "publishing",
   "displayName": "Newsletter Studio",
@@ -787,6 +790,68 @@ A deprecated key remains defined in the Canonical Key Reference, marked `[DEPREC
 
 **On encountering a deprecated key:** a consumer should migrate to the replacement at its own next convenient revision; nothing requires an emergency migration, since deprecation alone never breaks an existing reader or writer.
 
+## 7.9 Module Contract Keys (new at 2.8)
+
+A module contract is a call one module makes on data another module owns: the owner provides the contract, and a consumer calls it under its own grant (chapter 12). Each contract has a key in the owner's module key hierarchy (§5.1), `{moduleType}Module_{moduleId}_{property}`, whose property segment names the contract, and a schema string (§2.1) that names the version of the message the call exchanges. A manifest names the contracts a module provides or consumes by their schema strings (§5.2).
+
+The keys below sit under three module ID segments: `persona` (manifest `moduleId` `persona`, module type `persona`), `researchLibrary` (`research-library`, `research`) and `writing` (`writing`, `writing`). Their consumers include a conversational module (§5.1) and a writing module. Keys marked `2.8**` are newly introduced in v2.8.
+
+| Canonical Key | Schema string | Ver | Description |
+| --- | --- | --- | --- |
+| personaModule_persona_publicProfile | public-profile-v1 | 2.8** | Reads the author's persona fields at tier `public` (§12.4); the Financial & Legal category (§3.4) is excluded. |
+| personaModule_persona_conversationalProfile | conversational-profile-v1 | 2.8** | The profile read for a conversational module (§5.1): reads the named persona fields it needs, up to tier `private`, under a resource-scoped grant (§12.6) that names each field: identity, instructions, time zone and preference fields. The bank keys of §3.4 and `taxId` are never in its scope. |
+| personaModule_persona_writerProfile | writer-profile-v1 | 2.8** | Reads the persona fields a writing module needs to write as the author, up to tier `professional`. |
+| personaModule_persona_writingEvidence | writing-evidence-v1 | 2.8** | Reads items of the author's persona collections (offerings and statements) at tier `public`, as evidence a draft may cite. |
+| personaModule_persona_memory | memory-v1 | 2.8** | Reads the author's active memory items, adds one, or deactivates some. A memory item is a fact or preference a conversational module keeps about the author (§7.10); it is stored at tier `private` unless the author changes it. |
+| personaModule_persona_addFact | add-fact-v1 | 2.8** | Writes one persona field on the author's behalf, at tier `private`; the author may change the tier. |
+| personaModule_persona_saveCollectionItem | save-collection-item-v1 | 2.8** | Adds an item to a persona collection, or updates the one item with the same name. A repeated save never makes an item's tier less restricted. |
+| researchModule_researchLibrary_search | search-v1 | 2.8** | Returns the author's research records (§9.1) that match a query, with their full text. |
+| researchModule_researchLibrary_addSource | add-source-v1 | 2.8** | Saves a source the author supplies, its text and its address, as a research record with `recordOrigin` `pasted`. |
+| researchModule_researchLibrary_feeds | feeds-v1 | 2.8** | Lists the feeds the author registered, adds a feed, or makes one active or inactive. |
+| researchModule_researchLibrary_inboxRead | inbox-read-v1 | 2.8** | Reads the candidate items the author's feeds produced, with their `status` (§7.10). |
+| researchModule_researchLibrary_inboxDecide | inbox-decide-v1 | 2.8** | Approves or rejects candidate items. An approved item is also saved as a research record with `recordOrigin` `feed`. |
+| researchModule_researchLibrary_addInboxItems | add-inbox-items-v1 | 2.8** | Adds candidate items read from a feed, each with `status` `pending`. |
+| writingModule_writing_startDocument | start-document-v1 | 2.8** | Starts a document for the author, under the same checks and limits as the writing module's own interface. |
+| writingModule_writing_documentStatus | document-status-v1 | 2.8** | Reads a document's state and text. |
+
+`personaModule_persona_memory` is a contract, not a persona field: memory items are not chapter 3 fields, and they are stored apart from them.
+
+**§2.6 tests for the prefix and the keys.**
+
+- **Stranger.** `conversationalModule` names a module whose interface is a conversation, as `conversationalAgent` (§4) names an agent. Each contract segment says what the call does: `addSource`, `inboxDecide`, `documentStatus`. `conversationalProfile` and `writerProfile` each name the kind of module the profile read is for.
+- **Hierarchy.** Each key follows §5.1's `{moduleType}Module_{moduleId}_{property}`.
+- **Abbreviation.** No segment is abbreviated.
+- **Case.** Every segment is camelCase. The schema strings use §2.1's `{type}-v{N}` form, which is exempt from camelCase.
+- **Redundancy.** `personaModule_persona_*`, `writingModule_writing_*` and `researchModule_researchLibrary_*` repeat the module type word in the module ID segment. Under the module ID rule of §2.6 test 5, this is not a Redundancy failure. No other segment restates its neighbor.
+- **Conflict.** `conversationalModule` is distinct from the component keys `conversationalAgent`, `personaAgent` and `rosie` (§4) and from `umaModule` (§7.4): a component's keys follow the four-part hierarchy (§2.2) and a module's keys the module hierarchy (§5.1), so the first segment tells them apart. The fifteen contract keys were checked against the module keys of §5.1 and §7 (§7.4, §7.5, §7.6) and duplicate none; `researchModule_researchLibrary_feeds` is distinct from §5.1's example `researchModule_rssDiscovery_feedUrl` by both its module ID and its property. A contract segment and the operation an authority is issued for (§7.10) use the same words on purpose: one names the call, the other the permission to make it.
+
+## 7.10 Conversational Module Vocabularies (new at 2.8)
+
+A conversational module keeps the conversation with the author, the author's tasks, its own scheduled work and the authorities it acts under. This section registers value vocabularies for the members below only; it defines no record schema, and the Record column only says where each member is used. An implementation may store the values in its own form, for example as snake_case values, and maps them to the values here (§2.1).
+
+A closed vocabulary takes only the values registered here; a later version may add more. An open vocabulary also takes values an implementation defines.
+
+| Record | Member | Values | Vocabulary | Meaning |
+| --- | --- | --- | --- | --- |
+| message | `channel` | `web`, `telegram` | open | Where the message was exchanged: the module's web interface or the Telegram messaging service. Another channel takes its own value. |
+| message | `direction` | `inbound`, `outbound`, `proactive` | closed | `inbound`: from the author. `outbound`: a reply to an inbound message. `proactive`: a message the module sent on its own, such as a check-in, a digest or a reminder. |
+| task | `taskType` | `personal`, `document` | closed | `personal`: an item the author keeps. `document`: follows a document the module started (`writingModule_writing_startDocument`, §7.9). |
+| task | `status` | `open`, `inProgress`, `done`, `dismissed`, `failed` | closed | The task's state. `failed` is used for a `document` task whose document failed, with the reason. |
+| task | `reminderStatus` | `abandoned` | closed | Absent while the reminder is due or delivered. `abandoned`: the reminder was not delivered after repeated attempts. |
+| scheduled job | `kind` | `checkin`, `dailyDigest`, `rssDiscovery`, `documentFollow` | closed | What the job does: check in with the author, send the daily digest, read the author's feeds, or follow a started document. An account has at most one job of each kind. |
+| scheduled job | `lastStatus` | `abandoned` | open | The outcome of the job's last run. `abandoned`: the run was claimed repeatedly and never finished, and the job was set aside. Other outcomes are the implementation's. |
+| settings | `checkinFrequency` | `halfHourly`, `hourly`, `twiceDaily`, `daily`, `off` | closed | How often the module checks in with the author unprompted. |
+| memory item | `itemType` | `fact`, `preference` | closed | What the item records about the author. |
+| memory item | `tier` | `public`, `professional`, `private` | closed | The tier vocabulary of §12.4; no new value. |
+| inbox item | `status` | `pending`, `approved`, `rejected` | closed | A candidate item from a feed and the author's decision on it. Every new item is `pending`. |
+| turn record | `kind` | `message`, `job` | closed | What a recorded turn and its cost belong to: answering an inbound message or running a scheduled job. |
+| learning offer | `answer` | `yes`, `no` | closed | The author's answer to an offer the module made from the author's decisions on a feed's items. |
+| authority | `operation` | `publicProfile`, `conversationalProfile`, `memoryRead`, `memoryRemember`, `memoryForget`, `addFact`, `saveCollectionItem`, `search`, `addSource`, `feeds`, `inboxRead`, `inboxDecide`, `addInboxItems`, `documentStatus`, `startDocument`, `send`, `calendar` | closed | The one operation a per-call authority is issued for: a contract of §7.9 (the memory contract has three operations, read, remember and forget), `send` (send a message to the author) or `calendar` (use the author's connected calendar). |
+
+An access record (§12.7) written for a conversational module's read uses the tier vocabulary of §12.4 and the result values of §12.7, including `denied-by-authority`. An approved inbox item becomes a research record with `recordOrigin` `feed` (§9.1).
+
+**§2.6 tests for the new names.** Stranger: each member says what it holds; `checkinFrequency` how often the module checks in, `reminderStatus` the state of a task's reminder, `lastStatus` the outcome of a job's last run. Hierarchy: not applicable, these are members of exchange records, as the research record's are (§9.1). Abbreviation: every member name and value passes; `halfHourly` pairs with `hourly`. Case: every member name and value is camelCase. Redundancy: pass. Conflict: `kind` and `status` each appear in two records here, `status` is also a member of the primitive contract metadata (§7.6, §13.3), and `tier` reuses §12.4's member; the parent tells each apart. `channel` here is a member, distinct from the `mediumType` value `channel` (§3.5). `kind` is distinct from `recordKind` (§9.1) and `status` from `state` (§9.1).
+
 ---
 
 # 8. AIX Envelope & Task Types
@@ -797,7 +862,7 @@ Every AIX message is wrapped in an envelope. The `aix` field carries the specifi
 
 ```json
 {
-  "aix": "2.7",
+  "aix": "2.8",
   "id": "uuid-v4",
   "timestamp": "ISO-8601",
   "task": { "type": "...", "provider": "...", "model": "..." },
@@ -948,7 +1013,7 @@ A research record is one item in an author's research library: a source the auth
 | Member | Type | Required | Meaning | Source |
 | --- | --- | --- | --- | --- |
 | `identifier` | string | no | The identifier of the item the record was imported from, in the system it came from. A source text and a note imported from the same item share it, so `identifier` together with `recordKind` names one record. Absent for a record added directly. | Schema.org `identifier` (Thing) |
-| `sourceUrl` | string (URL) | no | The address of the source. Present when `recordOrigin` is `pasted` or `fetched`; may be absent for `authorWork` and `starter`. | Existing, as in `researchPacket` above |
+| `sourceUrl` | string (URL) | no | The address of the source. Present when `recordOrigin` is `pasted` or `fetched`, and for `feed` when the entry has a link; may be absent for `authorWork` and `starter`, and for `feed` when the entry has no link. | Existing, as in `researchPacket` above |
 | `title` | string | no | The source's title, or a short title for a note. | Existing, as in `citations[]` in the output above |
 | `publisher` | string | no | The publisher of the source. | Schema.org `CreativeWork.publisher` |
 | `datePublished` | string (ISO 8601 date) | no | The date the source was first published. | Schema.org `CreativeWork.datePublished` |
@@ -960,7 +1025,7 @@ A research record is one item in an author's research library: a source the auth
 
 **`recordKind` values.** `sourceText`: the text, or an excerpt, of the source itself. `curatorNote`: a note about a source written by a person, not the source's own words.
 
-**`recordOrigin` values.** `pasted`: the author pasted the text; the implementation has not checked it against the source. `fetched`: the implementation retrieved the text from `sourceUrl`. `authorWork`: the author's own writing. `starter`: the record comes from a curated set the implementation provides to every author, not from this author's library; a starter record is never `pasted`.
+**`recordOrigin` values.** `pasted`: the author pasted the text; the implementation has not checked it against the source. `fetched`: the implementation retrieved the text from `sourceUrl`. `authorWork`: the author's own writing. `starter`: the record comes from a curated set the implementation provides to every author, not from this author's library; a starter record is never `pasted`. `feed` (new at 2.8): the text is an entry from a feed the author registered, which the author approved into the library; the implementation has not checked it against the page at `sourceUrl`, when present. A `feed` record's `text` is the entry's own content; an entry with no content beyond its title is not a `sourceText` record. A `feed` record is evidence as a `starter` record is (§9.1, Writing request and result).
 
 `text` here is the record's whole text. It is distinct from `citations[].text` in the output above, a passage cited in a draft; the parent object tells them apart. A record's `text` is also distinct from a task input named `text` (§9.2 and the other task schemas), which is the content a task acts on, and `identifier` is distinct from the envelope's `id` (§8.1) and `requestId` (§8.3), which identify a message, not a record. `recordKind` is distinct from `mediumType` (§3.5) and `contentType` (§3.10), and `dateAdded` from Schema.org `dateCreated`.
 
@@ -1005,18 +1070,18 @@ This version names the list of research records a `content_authoring` input carr
 
 **`state` values.** A stored result uses six:
 
-- `sourceVerified`: the unit is supported by quotes from `sourceText` records whose `recordOrigin` is `fetched` or `starter`. An implementation may withhold this state from `starter` text and record such a unit as `supportedBySuppliedText`.
-- `supportedBySuppliedText`: the unit is supported by quotes from text the author supplied (`pasted`, `authorWork`), from a `curatorNote`, or from `starter` text where the implementation withholds `sourceVerified`. Such a unit is never `sourceVerified`.
+- `sourceVerified`: the unit is supported by quotes from `sourceText` records whose `recordOrigin` is `fetched`, `starter` or `feed`. An implementation may withhold this state from `starter` or `feed` text and record such a unit as `supportedBySuppliedText`.
+- `supportedBySuppliedText`: the unit is supported by quotes from text the author supplied (`pasted`, `authorWork`), from a `curatorNote`, or from `starter` or `feed` text where the implementation withholds `sourceVerified`. Such a unit is never `sourceVerified`.
 - `authorsOwn`: the unit cites author cards and says what the author wrote.
 - `authorsView`: the unit cites nothing and states no fact; it is the author's view.
 - `cut`: the unit cites a card and its cited quotes do not support it, or it cites a `cardId` that does not exist. A cut unit is not delivered.
 - `unresolved`: the unit cites nothing and states a fact. The stored result keeps `unresolved`; the author's confirmation or deletion shows only in an applied view.
 
-**A unit that cites more than one class.** Each evidence class (below) has a best state it can reach: `fetched` reaches `sourceVerified`; `starter` reaches `sourceVerified`, or `supportedBySuppliedText` where the implementation withholds `sourceVerified` from `starter` text; `pasted`, `authorWork` and `curatorNote` reach `supportedBySuppliedText`; `authorTake` reaches `authorsOwn`. A unit that cites a `cardId` that does not exist is `cut`. Otherwise the unit's cited cards are grouped by the best state their class reaches, and each group is tried alone, strongest first (`sourceVerified`, then `supportedBySuppliedText`, then `authorsOwn`): the unit takes the state of the first group whose quotes alone support it. If it cites more than one group, no single group supports it, and all its cited quotes together do, it takes the state of the weakest group it cites. Otherwise it is `cut`.
+**A unit that cites more than one class.** Each evidence class (below) has a best state it can reach: `fetched` reaches `sourceVerified`; `starter` and `feed` (new at 2.8) each reach `sourceVerified`, or `supportedBySuppliedText` where the implementation withholds `sourceVerified` from that class; `pasted`, `authorWork` and `curatorNote` reach `supportedBySuppliedText`; `authorTake` reaches `authorsOwn`. A unit that cites a `cardId` that does not exist is `cut`. Otherwise the unit's cited cards are grouped by the best state their class reaches, and each group is tried alone, strongest first (`sourceVerified`, then `supportedBySuppliedText`, then `authorsOwn`): the unit takes the state of the first group whose quotes alone support it. If it cites more than one group, no single group supports it, and all its cited quotes together do, it takes the state of the weakest group it cites. Otherwise it is `cut`.
 
 A seventh value, `authorConfirmed`, marks an `unresolved` unit the author has confirmed. It appears only in an applied view, the result with the author's confirmations and deletions applied, never in a stored result.
 
-**`evidenceClass` values.** One entry for each class a unit's cited cards belong to: `fetched`, `starter`, `pasted` or `authorWork` (the `recordOrigin` of a `sourceText` record), `curatorNote` (a card from a `curatorNote` record, whatever its origin) and `authorTake` (an author card).
+**`evidenceClass` values.** One entry for each class a unit's cited cards belong to: `fetched`, `starter`, `feed` (new at 2.8), `pasted` or `authorWork` (the `recordOrigin` of a `sourceText` record), `curatorNote` (a card from a `curatorNote` record, whatever its origin) and `authorTake` (an author card).
 
 **How `draft` is filled.** When a result carries `cards` and `checkedUnits`, `output.draft.citations[]` holds one entry for each source card that a delivered unit cites: the card's `quote` as `text`, its record's `sourceUrl` as `url`, and its record's `title` as `title` when the record has one. Author cards are not cited there. `headlineOptions` holds only the text of title units whose state is `sourceVerified`, `supportedBySuppliedText` or `authorsOwn`; an `unresolved` or `authorsView` title is not offered. `cards[]` and each unit's `citedCardIds` carry the finer mapping.
 
@@ -1150,7 +1215,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.7",
+  "aix": "2.8",
   "workflow": {
     "id": "uuid",
     "name": "Research → Write → Synthesize Voice",
@@ -1184,7 +1249,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.7",
+  "aix": "2.8",
   "comparison": {
     "task": { "type": "voice_synthesis" },
     "input": { "text": "Hello, this is a comparison test.", "language": "en-US" },
@@ -1392,7 +1457,9 @@ Persona's existing category grouping (essentials/professional/social/financial/o
 
 ## 12.7 Audit Contract
 
-What every canonical read logs: agent identity (agent-id, dispatch-id if applicable), namespace read, resource(s) accessed, capability exercised, tier of data accessed (max tier touched during the read), grant type (persistent/session/single-read), timestamp, result (`success`, `denied-by-tier`, `denied-by-capability`, `denied-by-scope`, `denied-by-lifetime`, `denied-by-obligation`), and obligation-fulfillment state — was each attached obligation satisfied, not just whether the grant/access itself succeeded. Retention policy: 90 days minimum. Query interface must expose a readable audit trail to the user.
+What every canonical read logs: agent identity (agent-id, dispatch-id if applicable), namespace read, resource(s) accessed, capability exercised, tier of data accessed (max tier touched during the read), grant type (persistent/session/single-read), timestamp, result (`success`, `denied-by-tier`, `denied-by-capability`, `denied-by-scope`, `denied-by-lifetime`, `denied-by-obligation`, `denied-by-authority`), and obligation-fulfillment state — was each attached obligation satisfied, not just whether the grant/access itself succeeded. Retention policy: 90 days minimum. Query interface must expose a readable audit trail to the user.
+
+**`denied-by-authority` (new at 2.8).** A grant (§12.3) belongs to an agent; a module that acts for one user may also present a per-call or per-run authority, issued for one request or one run. `denied-by-authority` records that the authority was refused before the read: it was revoked, it was issued for a different operation (§7.10), the user it acts for is no longer permitted to use the module, or the conversation channel it was bound to is no longer linked. An authority that has expired or was already used is `denied-by-lifetime`.
 
 Persona has a real UI tab called "Access Log" (`PersonaModule.jsx:19`, rendering `AccessLog.jsx`), the right shape — but it is currently mock data, not a live audit trail. A real, if partial, audit primitive DOES already exist: the `conversations` table carries a `persona_fields_accessed TEXT[]` column (`migrations/001_baseline.sql:146`), written by `conversations.py`/`agent.py`, tracking which persona fields were read per conversation turn. It does NOT carry capability, tier-touched, grant-type, or result fields, so it satisfies only a fraction of this section's audit contract, and it is architecturally separate from the (mock) Access Log UI. Wiring the Access Log UI to `conversations.persona_fields_accessed` (extended with the missing fields) is a smaller lift than building an audit system from nothing.
 
@@ -1786,7 +1853,7 @@ States the primitive's current version and per-primitive definition of a breakin
 **Required content:**
 
 - **Contract version** — semver string (initial: `1.0.0`)
-- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.7`)
+- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.8`)
 - **Breaking change definition** — primitive-specific list of what constitutes a breaking change. Generic lists are insufficient; each entry must name a specific input or behavior. Example for `confirmModal`:
   - Removing `onConfirm` as a required input
   - Adding a new required input
@@ -1840,7 +1907,7 @@ To add a new key: (1) propose with full four-part hierarchy and plain-English de
 | Provider Council | Implementation feedback and provider registry |
 | Community Contributors | Pull requests, issues, and proposals |
 
-This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.7 has been ratified by a Technical Steering Committee or Provider Council.
+This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.8 has been ratified by a Technical Steering Committee or Provider Council.
 
 
 
@@ -1941,6 +2008,20 @@ Persona is an incubation-profile reference only (§12.12), not "the reference im
 # 16. Changelog
 
 > **Note on section references within entries below.** Version 2.4 restructured this document's own chapter order — Module Manifest Standard was promoted from a subsection to its own chapter, and the Canonical Registry Contract and UMA 3.0 Primitive Contract Structure were inserted as new chapters 12–13. Entries for Version 2.3 and earlier cite section numbers as they stood in that version's own numbering at the time of ratification, per changelog-integrity discipline — not this document's current chapter numbers. Several of those old citations (`§5.1`, `§5.2`, `§6.2`, `§7.3`, `§8.1`) now also exist as headings in the current document but name different content there. Consult the Version 2.4 entry's own chapter-by-chapter list, immediately below, for what actually changed and where it lives today.
+
+## Version 2.8 — December 2026
+
+Minor version: additive (§14.2: new optional fields and additive features). Registers the conversational module type, a Redundancy rule for module ID segments, a §2.1 mapping rule for stored vocabulary values, fifteen module contract keys with their schema strings, the vocabularies a conversational module stores, a seventh access-record result and a fifth research record origin. No ratified key is renamed or removed (§14.3). The version line and this document's own examples move to 2.8; an implementation moves its own version stamps when it adopts 2.8.
+
+| Area | Change |
+| --- | --- |
+| Version line and examples (UPDATED) | The version line reads 2.8. The envelope examples' `aix` literal, the manifest example's `aixVersion` and the contract example's locked version read 2.8, and §14.4 counts versions through 2.8. |
+| Chapter 2 (UPDATED) | §2.1's database exception covers stored vocabulary values, mapped to the value this standard registers. §2.6 states that a module ID segment repeating its module type word is not a Redundancy failure. |
+| Chapter 5 (UPDATED) | §5.1 gains the module type segment `conversationalModule`, manifest `moduleType` `conversational`. |
+| Chapter 7 (UPDATED) | §7.9 registers fifteen module contract keys under `personaModule_persona_*`, `researchModule_researchLibrary_*` and `writingModule_writing_*`, each with a schema string. §7.10 registers the conversational module's vocabularies: message `channel` and `direction`; task `taskType`, `status` and `reminderStatus`; scheduled job `kind` and `lastStatus`; settings `checkinFrequency`; memory item `itemType` and `tier`; inbox item `status`; turn record `kind`; learning offer `answer`; and the authority `operation`. Vocabularies are marked open or closed; `channel` is open. The prefix, the keys and the member names passed the §2.6 tests that apply. |
+| Chapter 9 (UPDATED) | §9.1's `recordOrigin` gains `feed`, an entry from a feed the author registered and approved; `sourceUrl` is present when the entry has a link, and an entry with only a title is not a `sourceText` record. `evidenceClass` gains `feed`, which reaches the states `starter` reaches. |
+| Chapter 12 (UPDATED) | §12.7's result vocabulary gains `denied-by-authority`, a per-call or per-run authority refused before the read. |
+| Chapter 16 (UPDATED) | This entry. |
 
 ## Version 2.7 — December 2026
 

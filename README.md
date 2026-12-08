@@ -1,7 +1,7 @@
 # AIX — AI Interchange Standard
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/version-2.7-green.svg)](spec/AIX-Standard.md)
+[![Version](https://img.shields.io/badge/version-2.8-green.svg)](spec/AIX-Standard.md)
 [![Status](https://img.shields.io/badge/status-ratified-brightgreen.svg)](spec/AIX-Standard.md)
 
 **An open standard for naming, exchanging data, and establishing interoperability between generative AI tools, agents, and applications.**
@@ -32,7 +32,7 @@ Every AIX message wraps in a standard envelope:
 
 ```json
 {
-  "aix": "2.7",
+  "aix": "2.8",
   "id": "uuid-v4",
   "timestamp": "2026-05-01T09:00:00Z",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
@@ -65,7 +65,8 @@ AIX is one standard with one version — there is no separately-versioned envelo
 
 | Version | Status | Date | Summary |
 | --- | --- | --- | --- |
-| [v2.7](spec/AIX-Standard.md) | Ratified | December 2026 | Additive minor version: the writing request and result for `content_authoring` (§9.1). Input gains `sources` (a list of research records) and, in `contentBrief`, `authorTake`, `topic` and `narrativeAngle`, and four format names, `article`, `review`, `firstLook` and `trend`. Output gains fact cards (`cards`) and checked units (`checkedUnits`) with the vocabularies `unitKind`, `state` and `evidenceClass`. No ratified key renamed or removed. |
+| [v2.8](spec/AIX-Standard.md) | Ratified | December 2026 | Additive minor version: the conversational module type (`conversationalModule`, §5.1), fifteen module contract keys with schema strings (§7.9), the vocabularies a conversational module stores (§7.10), the access-record result `denied-by-authority` (§12.7) and the research record origin `feed` (§9.1). No ratified key renamed or removed. |
+| v2.7 | Ratified | December 2026 | Additive minor version: the writing request and result for `content_authoring` (§9.1). Input gains `sources` (a list of research records) and, in `contentBrief`, `authorTake`, `topic` and `narrativeAngle`, and four format names, `article`, `review`, `firstLook` and `trend`. Output gains fact cards (`cards`) and checked units (`checkedUnits`) with the vocabularies `unitKind`, `state` and `evidenceClass`. No ratified key renamed or removed. |
 | v2.6 | Ratified | December 2026 | Additive minor version: the research record (§9.1), ten members for one item of an author's research library, eight of them new names from Schema.org or AIX, with two vocabularies, `recordKind` and `recordOrigin`. No ratified key renamed or removed. |
 | v2.5 | Ratified | December 2026 | Additive minor version: fifteen persona field keys ratified, `resume` narrowed to a career summary, persona tier vocabulary settled as `public`, `professional`, `private` (`trusted` and `sensitive` deprecated), a value-type column for scalar persona fields, and a second `billing` shape in the module manifest. No ratified key renamed or removed. |
 | v2.4 | Ratified | August 2026 | Converges AIX Standard v2.2, the AIX 2.3 Canonical Registry Contract, and the UMA 3.0 Contract Meta-Framework's contract structure (its §3, in full) and key families into one document, one standard, one version — supersedes v2.2 and v2.3's two-standards framing (both physically inlined here). Module Manifest Standard promoted to its own chapter; Canonical Registry Contract and UMA 3.0 Primitive Contract Structure added as new chapters. |
@@ -79,6 +80,13 @@ AIX is one standard with one version — there is no separately-versioned envelo
 **[→ Read the full specification](spec/AIX-Standard.md)**
 
 ---
+
+## What's New in 2.8
+
+- **Conversational module** (§5.1) — a fifth module type segment, `conversationalModule`, for a chat interface that acts for the author through other modules' contracts.
+- **Module contract keys** (§7.9) — fifteen keys, each with a schema string, for the calls a module makes on data another module owns: persona profile reads, memory, facts and collection items (`personaModule_persona_*`); search, sources, feeds and the feed inbox (`researchModule_researchLibrary_*`); and starting and reading documents (`writingModule_writing_*`).
+- **Conversational module vocabularies** (§7.10) — message `channel` and `direction`, task `taskType`, `status` and `reminderStatus`, scheduled job `kind` and `lastStatus`, `checkinFrequency`, memory `itemType`, inbox `status`, turn `kind`, learning `answer`, and the authority `operation`.
+- **`denied-by-authority`** (§12.7) and the research record origin **`feed`** (§9.1), which counts as evidence as `starter` does.
 
 ## What's New in 2.7
 
@@ -163,13 +171,13 @@ with each release, and the standard itself carries no provenance of its own: a
 document that describes its own build has bytes that depend on how it was
 built, and those bytes are what implementers compare.
 
-**Version 2.7 · December 2026**
+**Version 2.8 · December 2026**
 
 | | |
 | --- | --- |
-| Bundle | `a3f004f78be41c256f9b73cf6395f9b7` |
-| Canonical sha256 | `512d7b35be28f956ba7a4a6eb1a3af7ee76a7068e7bff888944e891e6fc8b886` (sha256 of the canonical standard this release was derived from) |
-| Derived from | `432e04baf6aed6c855f1cc700692b851316ed47f9cad2d608184bd12502340e1` (sha256 of `spec/AIX-Standard.md`) |
+| Bundle | `597b70c06e16634531f2a7295a81ce1d` |
+| Canonical sha256 | `61e0b3119aea1d2d347deb0711b08d7a716385c940c63bf04f0f70fb5529b68d` (sha256 of the canonical standard this release was derived from) |
+| Derived from | `98e2c8e0dca296b03fa4976dffe8fbcfa112613f554141e2a8c90b0c228aa69e` (sha256 of `spec/AIX-Standard.md`) |
 
 `spec/AIX-Standard.md` is derived from a single canonical source by removing the
 internal-only sections that source marks. No copy of the standard is edited by
