@@ -1,7 +1,7 @@
 # AIX — AI Interchange Standard
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/version-2.8-green.svg)](spec/AIX-Standard.md)
+[![Version](https://img.shields.io/badge/version-2.9-green.svg)](spec/AIX-Standard.md)
 [![Status](https://img.shields.io/badge/status-ratified-brightgreen.svg)](spec/AIX-Standard.md)
 
 **An open standard for naming, exchanging data, and establishing interoperability between generative AI tools, agents, and applications.**
@@ -32,7 +32,7 @@ Every AIX message wraps in a standard envelope:
 
 ```json
 {
-  "aix": "2.8",
+  "aix": "2.9",
   "id": "uuid-v4",
   "timestamp": "2026-05-01T09:00:00Z",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
@@ -65,7 +65,8 @@ AIX is one standard with one version — there is no separately-versioned envelo
 
 | Version | Status | Date | Summary |
 | --- | --- | --- | --- |
-| [v2.8](spec/AIX-Standard.md) | Ratified | December 2026 | Additive minor version: the conversational module type (`conversationalModule`, §5.1), fifteen module contract keys with schema strings (§7.9), the vocabularies a conversational module stores (§7.10), the access-record result `denied-by-authority` (§12.7) and the research record origin `feed` (§9.1). No ratified key renamed or removed. |
+| [v2.9](spec/AIX-Standard.md) | Ratified | December 2026 | Additive minor version: the review module type (`reviewModule`, §5.1), two module contract keys for reading a document's cut units and recording the author's decisions on them (§7.9), and the optional members `cutReason` and `cutBy` on checked units (§9.1). The `state` value `cut` is widened to cover every reason a check leaves a unit out. No ratified key renamed or removed. |
+| v2.8 | Ratified | December 2026 | Additive minor version: the conversational module type (`conversationalModule`, §5.1), fifteen module contract keys with schema strings (§7.9), the vocabularies a conversational module stores (§7.10), the access-record result `denied-by-authority` (§12.7) and the research record origin `feed` (§9.1). No ratified key renamed or removed. |
 | v2.7 | Ratified | December 2026 | Additive minor version: the writing request and result for `content_authoring` (§9.1). Input gains `sources` (a list of research records) and, in `contentBrief`, `authorTake`, `topic` and `narrativeAngle`, and four format names, `article`, `review`, `firstLook` and `trend`. Output gains fact cards (`cards`) and checked units (`checkedUnits`) with the vocabularies `unitKind`, `state` and `evidenceClass`. No ratified key renamed or removed. |
 | v2.6 | Ratified | December 2026 | Additive minor version: the research record (§9.1), ten members for one item of an author's research library, eight of them new names from Schema.org or AIX, with two vocabularies, `recordKind` and `recordOrigin`. No ratified key renamed or removed. |
 | v2.5 | Ratified | December 2026 | Additive minor version: fifteen persona field keys ratified, `resume` narrowed to a career summary, persona tier vocabulary settled as `public`, `professional`, `private` (`trusted` and `sensitive` deprecated), a value-type column for scalar persona fields, and a second `billing` shape in the module manifest. No ratified key renamed or removed. |
@@ -80,6 +81,12 @@ AIX is one standard with one version — there is no separately-versioned envelo
 **[→ Read the full specification](spec/AIX-Standard.md)**
 
 ---
+
+## What's New in 2.9
+
+- **Review module** (§5.1) — a sixth module type segment, `reviewModule`, for an interface in which the author examines what another module produced or left out and decides what happens to it.
+- **Review contracts** (§7.9) — `writingModule_writing_documentCuts` reads a document's units with each cut unit's reason, cited quotes and the author's decisions; `writingModule_writing_cutDecisions` records the decisions `keep`, `restore` or `edit`, all of a call's decisions or none.
+- **Why a unit was cut** (§9.1) — `checkedUnits[]` gains `cutReason` (`unsupported`, `figure`, `unknownCard`, `previousCut`, `repeat`, `misread`, `dropped`; an open list) and `cutBy`, the unit a cut depends on. `cut` now means the check left the unit out, for any reason.
 
 ## What's New in 2.8
 
@@ -171,13 +178,13 @@ with each release, and the standard itself carries no provenance of its own: a
 document that describes its own build has bytes that depend on how it was
 built, and those bytes are what implementers compare.
 
-**Version 2.8 · December 2026**
+**Version 2.9 · December 2026**
 
 | | |
 | --- | --- |
-| Bundle | `597b70c06e16634531f2a7295a81ce1d` |
-| Canonical sha256 | `61e0b3119aea1d2d347deb0711b08d7a716385c940c63bf04f0f70fb5529b68d` (sha256 of the canonical standard this release was derived from) |
-| Derived from | `98e2c8e0dca296b03fa4976dffe8fbcfa112613f554141e2a8c90b0c228aa69e` (sha256 of `spec/AIX-Standard.md`) |
+| Bundle | `8a619fd0c89257d0b3d06c7682668e49` |
+| Canonical sha256 | `5e959fc1dfe1ec28bcc111a78b6c0ecb5837f0c5dde71923f4daace73b9c4a8c` (sha256 of the canonical standard this release was derived from) |
+| Derived from | `b5e80deac1f8b57af0168d47d5626ded02503fed3326eab287c95c3e96000af0` (sha256 of `spec/AIX-Standard.md`) |
 
 `spec/AIX-Standard.md` is derived from a single canonical source by removing the
 internal-only sections that source marks. No copy of the standard is edited by

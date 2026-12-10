@@ -1,12 +1,12 @@
 {
   "standard": "AIX — AI Interchange Standard",
-  "version": "2.8",
+  "version": "2.9",
   "released": "December 2026",
   "releasedISO": "2026-12",
   "license": "Apache 2.0 (Open Standard)",
   "author": "Michael Tchong, Ubertrends LLC",
-  "bundleId": "597b70c06e16634531f2a7295a81ce1d",
+  "bundleId": "8a619fd0c89257d0b3d06c7682668e49",
   "formatVersion": 1,
-  "canonicalSha256": "61e0b3119aea1d2d347deb0711b08d7a716385c940c63bf04f0f70fb5529b68d",
-  "derivedFrom": "98e2c8e0dca296b03fa4976dffe8fbcfa112613f554141e2a8c90b0c228aa69e"
+  "canonicalSha256": "5e959fc1dfe1ec28bcc111a78b6c0ecb5837f0c5dde71923f4daace73b9c4a8c",
+  "derivedFrom": "b5e80deac1f8b57af0168d47d5626ded02503fed3326eab287c95c3e96000af0"
 }

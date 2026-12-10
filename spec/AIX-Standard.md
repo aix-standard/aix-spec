@@ -1,6 +1,6 @@
 # AIX — AI Interchange Standard
 
-**Version 2.8 · December 2026**
+**Version 2.9 · December 2026**
 
 | Author: Michael Tchong, Ubertrends LLC · License: Apache 2.0 (Open Standard) |
 | --- |
@@ -420,7 +420,7 @@ Without a standard mode declaration, agents default to their training bias — t
 
 ```json
 {
-  "aix": "2.8",
+  "aix": "2.9",
   "agent": {
     "id": "rosie",
     "role": "chief_of_staff",
@@ -447,7 +447,7 @@ Behavioral mode transitions must be explicit. An agent must not self-transition 
 
 ```json
 {
-  "aix": "2.8",
+  "aix": "2.9",
   "task": { "type": "content_authoring", "provider": "anthropic", "model": "claude-sonnet-4-6" },
   "meta": { "requestId": "req_abc123", "timestamp": "2026-05-01T09:00:00Z", "agentMode": "orchestrator" }
 }
@@ -499,6 +499,26 @@ researchModule_rssDiscovery_feedUrl
 - `writingModule` — Writing assistance and generation modules
 - `personaModule` — Identity and voice customization modules
 - `conversationalModule` — Conversational assistant modules: a chat interface that acts for the author through other modules' contracts (§7.9). New at 2.8; manifest `moduleType` `conversational`.
+- `reviewModule` — Review modules: an interface in which the author examines what another module produced or left out, and decides what happens to it, through that module's contracts (§7.9). New at 2.9; manifest `moduleType` `review`.
+
+A review module's manifest, as an illustration:
+
+```json
+{
+  "aixVersion": "2.9",
+  "moduleId": "cut-review",
+  "moduleType": "review",
+  "displayName": "Cut Review",
+  "version": "1.0.0",
+  "requires": ["writing"],
+  "inputContracts": ["document-cuts-v1"],
+  "outputContracts": ["cut-decisions-v1"],
+  "permissionScopes": ["writing:read"],
+  "billing": { "pricingTier": "included" }
+}
+```
+
+The example declares no write scope: the `writing` module records the decisions itself, under its own checks, when the review module calls `cut-decisions-v1` (§7.9), as it starts a document when a conversational module calls `start-document-v1`.
 
 **Module ID segment** (position 2): The registered `moduleId` in camelCase (e.g., `newsletterStudio`, `rssDiscovery`). This corresponds to the module's `app_id` slug converted to camelCase. Note: the manifest's `moduleId` field stores the dash-case slug (`"newsletter-studio"`); the AIX hierarchy key uses its camelCase equivalent (`newsletterStudio`). These are the same module — different representations for different contexts.
 
@@ -510,7 +530,7 @@ Every AIX-compliant module carries a manifest object:
 
 ```json
 {
-  "aixVersion": "2.8",
+  "aixVersion": "2.9",
   "moduleId": "newsletter-studio",
   "moduleType": "publishing",
   "displayName": "Newsletter Studio",
@@ -813,6 +833,18 @@ The keys below sit under three module ID segments: `persona` (manifest `moduleId
 | researchModule_researchLibrary_addInboxItems | add-inbox-items-v1 | 2.8** | Adds candidate items read from a feed, each with `status` `pending`. |
 | writingModule_writing_startDocument | start-document-v1 | 2.8** | Starts a document for the author, under the same checks and limits as the writing module's own interface. |
 | writingModule_writing_documentStatus | document-status-v1 | 2.8** | Reads a document's state and text. |
+| writingModule_writing_documentCuts | document-cuts-v1 | 2.9** | Reads the units of one of the author's documents, in order, with each cut unit's reason, the cited quotes and their sources, and the author's decisions; or lists the author's documents that have cut units, with how many are undecided. |
+| writingModule_writing_cutDecisions | cut-decisions-v1 | 2.9** | Records, changes or removes the author's decisions on cut units of a document. A call that carries several decisions applies all of them or none. |
+
+**Review contracts (new at 2.9).** The owner of `writingModule_writing_documentCuts` and `writingModule_writing_cutDecisions` is the `writing` module. Their consumer is a review module (§5.1). Keys marked `2.9**` are newly introduced in v2.9.
+
+**Decision values** (in `cut-decisions-v1`). A `decision` is one of:
+
+- `keep`: the unit stays cut.
+- `restore`: the unit returns to the document with its text unchanged.
+- `edit`: the author's own wording stands in the unit's place. The decision carries that wording.
+
+A decision is removed by sending the unit with a null `decision`; a unit the call does not name keeps its decision.
 
 `personaModule_persona_memory` is a contract, not a persona field: memory items are not chapter 3 fields, and they are stored apart from them.
 
@@ -824,6 +856,8 @@ The keys below sit under three module ID segments: `persona` (manifest `moduleId
 - **Case.** Every segment is camelCase. The schema strings use §2.1's `{type}-v{N}` form, which is exempt from camelCase.
 - **Redundancy.** `personaModule_persona_*`, `writingModule_writing_*` and `researchModule_researchLibrary_*` repeat the module type word in the module ID segment. Under the module ID rule of §2.6 test 5, this is not a Redundancy failure. No other segment restates its neighbor.
 - **Conflict.** `conversationalModule` is distinct from the component keys `conversationalAgent`, `personaAgent` and `rosie` (§4) and from `umaModule` (§7.4): a component's keys follow the four-part hierarchy (§2.2) and a module's keys the module hierarchy (§5.1), so the first segment tells them apart. The fifteen contract keys were checked against the module keys of §5.1 and §7 (§7.4, §7.5, §7.6) and duplicate none; `researchModule_researchLibrary_feeds` is distinct from §5.1's example `researchModule_rssDiscovery_feedUrl` by both its module ID and its property. A contract segment and the operation an authority is issued for (§7.10) use the same words on purpose: one names the call, the other the permission to make it.
+
+**§2.6 tests for the review prefix and the two 2.9 keys.** Stranger: `reviewModule` names a module whose interface is a review; `documentCuts` is what was cut from a document; `cutDecisions` is the decisions on those cuts. Hierarchy: both keys follow §5.1's `{moduleType}Module_{moduleId}_{property}`. Abbreviation: none. Case: camelCase; the schema strings use §2.1's `{type}-v{N}` form. Redundancy: `writingModule_writing_*` repeats the module type word in the module ID segment, which §2.6 test 5 allows. Conflict: `reviewModule` is distinct from the other module type segments of §5.1 and from `umaModule` (§7.4); the two keys are distinct from `writingModule_writing_documentStatus`, which reads a document's state and text, and from `writingModule_writing_startDocument`.
 
 ## 7.10 Conversational Module Vocabularies (new at 2.8)
 
@@ -862,7 +896,7 @@ Every AIX message is wrapped in an envelope. The `aix` field carries the specifi
 
 ```json
 {
-  "aix": "2.8",
+  "aix": "2.9",
   "id": "uuid-v4",
   "timestamp": "ISO-8601",
   "task": { "type": "...", "provider": "...", "model": "..." },
@@ -1074,12 +1108,12 @@ This version names the list of research records a `content_authoring` input carr
 - `supportedBySuppliedText`: the unit is supported by quotes from text the author supplied (`pasted`, `authorWork`), from a `curatorNote`, or from `starter` or `feed` text where the implementation withholds `sourceVerified`. Such a unit is never `sourceVerified`.
 - `authorsOwn`: the unit cites author cards and says what the author wrote.
 - `authorsView`: the unit cites nothing and states no fact; it is the author's view.
-- `cut`: the unit cites a card and its cited quotes do not support it, or it cites a `cardId` that does not exist. A cut unit is not delivered.
-- `unresolved`: the unit cites nothing and states a fact. The stored result keeps `unresolved`; the author's confirmation or deletion shows only in an applied view.
+- `cut` (definition widened at 2.9): the check left the unit out of the draft. `cutReason`, where present, says why (below). A cut unit is not delivered.
+- `unresolved`: the unit cites nothing and states a fact; or, in an applied view only, a cut unit the author brought back (new at 2.9, below), which keeps its `citedCardIds`. The stored result keeps `unresolved`; the author's confirmation or deletion shows only in an applied view.
 
-**A unit that cites more than one class.** Each evidence class (below) has a best state it can reach: `fetched` reaches `sourceVerified`; `starter` and `feed` (new at 2.8) each reach `sourceVerified`, or `supportedBySuppliedText` where the implementation withholds `sourceVerified` from that class; `pasted`, `authorWork` and `curatorNote` reach `supportedBySuppliedText`; `authorTake` reaches `authorsOwn`. A unit that cites a `cardId` that does not exist is `cut`. Otherwise the unit's cited cards are grouped by the best state their class reaches, and each group is tried alone, strongest first (`sourceVerified`, then `supportedBySuppliedText`, then `authorsOwn`): the unit takes the state of the first group whose quotes alone support it. If it cites more than one group, no single group supports it, and all its cited quotes together do, it takes the state of the weakest group it cites. Otherwise it is `cut`.
+**A unit that cites more than one class.** Each evidence class (below) has a best state it can reach: `fetched` reaches `sourceVerified`; `starter` and `feed` (new at 2.8) each reach `sourceVerified`, or `supportedBySuppliedText` where the implementation withholds `sourceVerified` from that class; `pasted`, `authorWork` and `curatorNote` reach `supportedBySuppliedText`; `authorTake` reaches `authorsOwn`. A unit that cites a `cardId` that does not exist is `cut`. Otherwise the unit's cited cards are grouped by the best state their class reaches, and each group is tried alone, strongest first (`sourceVerified`, then `supportedBySuppliedText`, then `authorsOwn`): the unit takes the state of the first group whose quotes alone support it. If it cites more than one group, no single group supports it, and all its cited quotes together do, it takes the state of the weakest group it cites. Otherwise it is `cut`. A check may also cut a unit this rule would not, for another of the `cutReason` values below (new at 2.9).
 
-A seventh value, `authorConfirmed`, marks an `unresolved` unit the author has confirmed. It appears only in an applied view, the result with the author's confirmations and deletions applied, never in a stored result.
+A seventh value, `authorConfirmed`, marks an `unresolved` unit the author has confirmed; it does not apply to a cut unit the author brought back (new at 2.9). It appears only in an applied view, the result with the author's confirmations and deletions applied, never in a stored result.
 
 **`evidenceClass` values.** One entry for each class a unit's cited cards belong to: `fetched`, `starter`, `feed` (new at 2.8), `pasted` or `authorWork` (the `recordOrigin` of a `sourceText` record), `curatorNote` (a card from a `curatorNote` record, whatever its origin) and `authorTake` (an author card).
 
@@ -1125,6 +1159,40 @@ The example below is illustrative; its outline role ids `intro` and `body` stand
 `cards[].quote` is distinct from `citations[].text`, a passage cited in a draft, though a citation's `text` is filled from a card's `quote`. `checkedUnits[].text`, a record's `text` and `citations[].text` differ by parent object. `state` is distinct from `recordKind`, and `evidenceClass` from `recordOrigin`, whose values it reuses for the record it names. `unitId` and `cardId` identify parts of one result, not a message (§8.1). The four new format names are distinct from the deprecated `documentType_*` keys (§7.7), as stated under Format names.
 
 **§2.6 tests for the new names.** Stranger: each name says what it holds. `authorTake` is the author's take; `sourceIndex` a position in `sources`; `citedCardIds` the cards a unit cites. `state` is the unit's support state: how its text is supported. `authorsOwn` reads as "the author's own words" and `authorsView` as "the author's view", both possessive, not plural. Hierarchy: not applicable, these are members of exchange objects, as the research record's are. Abbreviation: `Ids` in `citedCardIds` uses `id`, the permitted exception of §2.4. Case and redundancy: pass. Conflict: resolved as stated in the paragraph above.
+
+### Why a unit was cut (new at 2.9)
+
+2.7 records that a unit of a draft was `cut`. This version adds two optional members that record why, and widens the definition of that value, since a check cuts units for more than the two reasons 2.7 named (unsupported quotes and a `cardId` that does not exist). A result without them stays valid.
+
+**Output.**
+
+| Member | Parent | Type | Required | Meaning | Source |
+| --- | --- | --- | --- | --- | --- |
+| `cutReason` | `checkedUnits[]` | string | no | Why the unit was cut. One of the `cutReason` values below. Present only on a unit whose `state` is `cut`. | AIX extension |
+| `cutBy` | `checkedUnits[]` | string | no | The `unitId` of another unit in the same result that this cut depends on: the unit this one repeats, or the cut unit this one was read as depending on. Present only on a unit whose `state` is `cut`. | AIX extension |
+
+**`cutReason` values.** The list is open: a later version may register more. A reader treats a value it does not know, or an absent `cutReason`, as a cut whose reason is not recorded, and still shows the unit.
+
+- `unsupported`: the unit's cited quotes do not support what it says.
+- `figure`: a number in the unit appears in none of its cited quotes.
+- `unknownCard`: the unit cites a `cardId` that does not exist.
+- `previousCut`: the unit cannot stand without an earlier unit that was cut. `cutBy` names that unit.
+- `repeat`: the unit repeats a unit standing when this one was cut. `cutBy` names that unit, which a later step may also have cut.
+- `misread`: the quotes support the unit, but where it stands a reader would take it to be about a different party or situation.
+- `dropped`: the unit was removed with the passage around it, after another unit of that passage was cut and the passage could not be rewritten.
+
+A unit cut for a reason of its own may also carry `cutBy`, when it was being re-examined because the unit it depended on had been cut.
+
+**A cut unit the author brings back.** In an applied view (`state` values, above), a cut unit that the author restores, or replaces with the author's own wording, shows as `unresolved`: the author vouches for it and no quote is claimed to support it. A restored unit keeps its `citedCardIds`; a unit replaced with the author's wording cites nothing. Such a unit is never `authorConfirmed`. The stored result keeps `cut`.
+
+```json
+"checkedUnits": [
+  { "unitId": "u4", "unitKind": "sentence", "outlineRole": "body", "text": "Shipments doubled.", "state": "cut", "evidenceClass": ["pasted"], "citedCardIds": ["c1"], "cutReason": "unsupported" },
+  { "unitId": "u5", "unitKind": "sentence", "outlineRole": "body", "text": "That pace surprised suppliers.", "state": "cut", "evidenceClass": ["pasted"], "citedCardIds": ["c3"], "cutReason": "previousCut", "cutBy": "u4" }
+]
+```
+
+**§2.6 tests for the new names.** Stranger: `cutReason` is the reason for a cut; `cutBy` is read with it, as the unit the cut came by. Hierarchy: not applicable, these are members of exchange objects. Abbreviation: none. Case: camelCase, and every `cutReason` value is camelCase. Redundancy: `cutReason` and `cutBy` share the prefix `cut` because both qualify the `state` value `cut`; neither restates its parent. Conflict: neither duplicates a member of §9.1 or a key of §7. `cutBy` holds a `unitId`; `citedCardIds` holds `cardId`s.
 
 ## 9.2 voice_synthesis
 
@@ -1215,7 +1283,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.8",
+  "aix": "2.9",
   "workflow": {
     "id": "uuid",
     "name": "Research → Write → Synthesize Voice",
@@ -1249,7 +1317,7 @@ AIX supports chaining multiple tasks. The output of one step becomes the input o
 
 ```json
 {
-  "aix": "2.8",
+  "aix": "2.9",
   "comparison": {
     "task": { "type": "voice_synthesis" },
     "input": { "text": "Hello, this is a comparison test.", "language": "en-US" },
@@ -1853,7 +1921,7 @@ States the primitive's current version and per-primitive definition of a breakin
 **Required content:**
 
 - **Contract version** — semver string (initial: `1.0.0`)
-- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.8`)
+- **Locked AIX version** — which AIX standard version this contract targets (`AIX v2.9`)
 - **Breaking change definition** — primitive-specific list of what constitutes a breaking change. Generic lists are insufficient; each entry must name a specific input or behavior. Example for `confirmModal`:
   - Removing `onConfirm` as a required input
   - Adding a new required input
@@ -1907,7 +1975,7 @@ To add a new key: (1) propose with full four-part hierarchy and plain-English de
 | Provider Council | Implementation feedback and provider registry |
 | Community Contributors | Pull requests, issues, and proposals |
 
-This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.8 has been ratified by a Technical Steering Committee or Provider Council.
+This is the external-standard governance model this project aspires to as AIX opens to outside implementers via `aix-standard.org`. It has not yet convened — no version through 2.9 has been ratified by a Technical Steering Committee or Provider Council.
 
 
 
@@ -2008,6 +2076,18 @@ Persona is an incubation-profile reference only (§12.12), not "the reference im
 # 16. Changelog
 
 > **Note on section references within entries below.** Version 2.4 restructured this document's own chapter order — Module Manifest Standard was promoted from a subsection to its own chapter, and the Canonical Registry Contract and UMA 3.0 Primitive Contract Structure were inserted as new chapters 12–13. Entries for Version 2.3 and earlier cite section numbers as they stood in that version's own numbering at the time of ratification, per changelog-integrity discipline — not this document's current chapter numbers. Several of those old citations (`§5.1`, `§5.2`, `§6.2`, `§7.3`, `§8.1`) now also exist as headings in the current document but name different content there. Consult the Version 2.4 entry's own chapter-by-chapter list, immediately below, for what actually changed and where it lives today.
+
+## Version 2.9 — December 2026
+
+Minor version (§14.2: new optional fields and additive features), with one definition change. Registers the review module type, two optional members that record why a checked unit was cut with their values, and two module contract keys with their decision values. Changes the definition of the `state` value `cut` in a minor version, as 2.5 narrowed `resume` in one: a result valid under 2.8 stays valid, but a check may now cut a unit for more than the two reasons 2.7 named, including a unit its quotes support (`repeat`, `misread`). A reader therefore never infers why a unit was cut from `cut` alone; it reads `cutReason`, and treats a cut with no `cutReason` as one whose reason is not recorded. No ratified key is renamed or removed (§14.3). The version line and this document's own examples move to 2.9; an implementation moves its own version stamps when it adopts 2.9.
+
+| Area | Change |
+| --- | --- |
+| Version line and examples (UPDATED) | The version line reads 2.9. The envelope examples' `aix` literal, the manifest examples' `aixVersion` and the contract example's locked version read 2.9, and §14.4 counts versions through 2.9. |
+| Chapter 5 (UPDATED) | §5.1 gains the module type segment `reviewModule`, manifest `moduleType` `review`, with an illustrative manifest. |
+| Chapter 7 (UPDATED) | §7.9 registers `writingModule_writing_documentCuts` (`document-cuts-v1`) and `writingModule_writing_cutDecisions` (`cut-decisions-v1`), owned by the `writing` module and consumed by a review module, and the `decision` values `keep`, `restore` and `edit`. The prefix and the keys passed the §2.6 tests that apply. |
+| Chapter 9 (UPDATED) | §9.1's `state` value `cut` now means the check left the unit out of the draft, for any reason. `checkedUnits[]` gains the optional members `cutReason` and `cutBy`; `cutReason` is an open list of `unsupported`, `figure`, `unknownCard`, `previousCut`, `repeat`, `misread` and `dropped`. In an applied view, a cut unit the author restores or rewrites shows as `unresolved`, which now also covers such a unit, and is never `authorConfirmed`; the stored result keeps `cut`. A `cut-decisions-v1` call removes a decision by naming the unit with a null `decision`. Each new name passed the §2.6 tests that apply. |
+| Chapter 16 (UPDATED) | This entry. |
 
 ## Version 2.8 — December 2026
 
